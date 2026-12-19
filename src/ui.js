@@ -2,6 +2,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { AD_PLACES } from './settings.js';
 
 // Changes whenever the CSS or JS does, so browsers never run a stale copy after a deploy.
 const version = createHash('sha256')
@@ -35,8 +36,9 @@ export const out = (href, label, cls) => html`<a href="${href}" target="_blank" 
 
 export const logo = html`<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 2h10a18 18 0 0 1 0 36H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#1a73e8"/><path d="M15.500 8h7v10H29L19 29.500 9 18h6.500z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M38 20a18 18 0 0 1-18 18v-4a14 14 0 0 0 14-14z" fill="#fbbc04"/></svg>`;
 
-/** A spot an ad manager can fill. It takes no room until it holds an ad. */
-export const ad = (key, cls = '') => html`<div class="ad ${cls}" id="ad-${key}"><div data-vitenest-slot="${key}"></div></div>`;
+const adSizes = new Map(AD_PLACES.map(([key, , sizes]) => [key, sizes]));
+/** A spot an ad manager can fill. It takes no room until it holds an ad, unless tags.showPlaces is on. */
+export const ad = (key, cls = '') => html`<div class="ad ${cls}" id="ad-${key}"><div data-vitenest-slot="${key}" data-size="${adSizes.get(key)}"></div></div>`;
 
 /** HTML an admin typed in. Never pass visitor input here. */
 const trusted = (code) => new Safe(code);
@@ -66,7 +68,7 @@ ${noindex && html`<meta name="robots" content="noindex">`}
 ${schema && jsonLd(schema)}
 ${head}
 </head>
-<body class="${cls}">${tags?.gtmId && gtmBody(tags.gtmId)}${body}${tags?.adsOn && trusted(tags.adCode)}</body>
+<body class="${cls}${tags?.showPlaces && ' show-places'}">${tags?.gtmId && gtmBody(tags.gtmId)}${body}${tags?.adsOn && trusted(tags.adCode)}</body>
 </html>`);
 }
 

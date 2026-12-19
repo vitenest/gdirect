@@ -138,6 +138,11 @@ summary { cursor: pointer; } .faq { display: grid; grid-template-columns: 1fr 1.
 .rail-left, .rail-right { position: absolute; z-index: 2; top: 96px; } .rail-left { left: 28px; } .rail-right { right: 28px; }
 main:has(> .rail) { position: relative; } @media (max-width: 1219px) { main > .rail { display: none !important; } }
 @media (min-width: 1024px) { .stage:has(.rail [data-vitenest-filled] > *) .pitch { max-width: min(900px, 100% - 420px); } .stage:has(.rail [data-vitenest-filled] > *) .pitch h1 { margin-inline: 0; font-size: clamp(2.5rem, 4.6vw, 4.25rem); } }
+/* Outlines of the ad places, for the admin and on localhost */
+.show-places .ad { display: block; } .show-places .ad:not(:has([data-vitenest-filled] > *)) > div { display: grid; place-content: center; gap: 4px; min-height: 90px; padding: 10px; text-align: center; font-size: .8125rem; color: #5f4500; background: #fff8e1; border: 2px dashed #f0b400; border-radius: 12px; }
+.show-places .ad:not(:has([data-vitenest-filled] > *)) > div::before { content: "Ad place: " attr(data-vitenest-slot); font-weight: 600; } .show-places .ad:not(:has([data-vitenest-filled] > *)) > div::after { content: attr(data-size); }
+.show-places .ad.rail:not(:has([data-vitenest-filled] > *)) > div { min-height: 600px; } .show-places :is(#ad-article-side, #ad-download-bottom):not(:has([data-vitenest-filled] > *)) > div { max-width: 300px; min-height: 250px; margin-inline: auto; }
+@media (min-width: 1024px) { .show-places .stage .pitch { max-width: min(900px, 100% - 420px); } .show-places .stage .pitch h1 { margin-inline: 0; font-size: clamp(2.5rem, 4.6vw, 4.25rem); } }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 26px; font-size: .9375rem; } .chips span { margin-right: 6px; font-weight: 600; } .chips a { padding: 9px 17px; border-radius: 99px; color: #fff; font-weight: 500; background: var(--blue-dark); transition: background-color .15s; } .chips a:hover { background: #fff; color: var(--blue-dark); }
 
 /* Converter and guide pages */

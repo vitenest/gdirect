@@ -39,6 +39,8 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
   /** For public pages only: never on pages that take a password or show someone's data. */
   const withTags = (req, res, next) => {
     req.tags = settings.read();
+    // Outline the empty ad places on a developer's computer, and for the admin on request.
+    req.tags.showPlaces = ['localhost', '127.0.0.1'].includes(req.hostname) || (req.isAdmin && req.query.places === '1');
     if (req.tags.gtmId || (req.tags.adsOn && req.tags.adCode)) res.set('Content-Security-Policy', WITH_ADS);
     next();
   };

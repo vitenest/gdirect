@@ -289,3 +289,14 @@ test('every ad place in the settings list is on a page, at most once per page', 
     assert.ok(Math.max(...counts) === 1, `${key}: ${counts}`);
   }
 });
+
+test('empty ad places are outlined on localhost and for the admin only', async () => {
+  const boss = await adminClient(); const guest = client('6.0.0.8');
+  const headers = { 'x-forwarded-host': 'gdirectlink.com' };
+  const outlined = async (as, path, options) => (await as(path, options)).text.includes('show-places');
+  assert.ok(await outlined(guest, '/'));
+  assert.ok(!await outlined(guest, '/', { headers }));
+  assert.ok(!await outlined(guest, '/?places=1', { headers }));
+  assert.ok(!await outlined(boss, '/', { headers }));
+  assert.ok(await outlined(boss, '/?places=1', { headers }));
+});
