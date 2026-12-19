@@ -87,7 +87,7 @@ const questions = html`<section class="wrap block faq" id="questions"><h2>Questi
 
 const closing = html`<section class="closing"><div aria-hidden="true">${tilesLeft}${tilesRight}</div><h2>Make your first direct link</h2><p>Free, with no login required.</p><a class="btn white" href="#generator">Paste a Drive link</a></section>`;
 
-export const homeBody = (req, generator, policyNote) => html`<section class="stage">${ad('tool-left', 'rail rail-left')}${ad('tool-right', 'rail rail-right')}<div class="pitch">
+export const homeBody = (req, generator, policyNote) => html`${ad('top-banner', 'wrap')}<section class="stage">${ad('tool-left', 'rail rail-left')}${ad('tool-right', 'rail rail-right')}<div class="pitch">
 <h1>Google Drive direct download link generator</h1>
 <p class="sub">Turn a Google Drive share link into a direct download link, without the preview and the “can’t scan for viruses” page.</p>
 ${generator}
@@ -96,4 +96,4 @@ ${policyNote}
 <nav class="chips" aria-label="Converters"><span>Convert something</span>${GUIDES.filter((g) => g.group === 'convert').map((g) => html`<a href="/${g.slug}">${g.chip}</a>`)}</nav>
 <section id="recent" class="recent" hidden><div class="bar"><h2>Made on this device</h2><button type="button" class="link" id="clear-recent">Clear list</button></div><ul></ul></section>
 </div>${scene}</section>
-${ad('below-tool', 'wrap')}${compare}${ad('middle-1', 'wrap')}${steps}${features}${ad('middle-2', 'wrap')}${insights(req)}${ad('middle-3', 'wrap')}${questions}${closing}`;
+${ad('below-tool', 'wrap')}${compare}${ad('middle-1', 'wrap')}${steps}${ad('middle-4', 'wrap')}${features}${ad('middle-2', 'wrap')}${insights(req)}${ad('middle-3', 'wrap')}${questions}${ad('page-end', 'wrap')}${closing}`;

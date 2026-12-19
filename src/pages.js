@@ -79,17 +79,17 @@ export const guide = (req, g) => {
   const same = GUIDES.filter((x) => x !== g && x.group === g.group);
   return page(req, {
     title: g.title, description: g.description, schema: guideSchema(req.base, g),
-    body: html`<div class="converter"><div class="converter-grid">${ad('tool-left', 'rail')}<div class="converter-main">
+    body: html`${ad('top-banner', 'wrap')}<div class="converter"><div class="converter-grid">${ad('tool-left', 'rail')}<div class="converter-main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">GDirect</a><span>/</span><a href="/guides">Converters and guides</a></nav>
 <h1>${g.h1}</h1><p class="lead">${g.lead}</p>${toolForm(g.redirect)}
 <p class="nologin"><span><strong>No login required.</strong> Analytics needs a free account.</span></p>${policyNote}</div>${ad('tool-right', 'rail')}</div></div>
 ${ad('below-tool', 'wrap')}
-<div class="wrap reading"><article><h2>How to do it</h2><ol class="how">${g.steps.map((s) => html`<li>${s}</li>`)}</ol>
+<div class="wrap reading"><article><h2>How to do it</h2><ol class="how">${g.steps.map((s) => html`<li>${s}</li>`)}</ol>${ad('article-middle')}
 ${g.body.map(block)}</article>
-<aside aria-label="More pages"><h2>${g.group === 'convert' ? 'Other converters' : 'Other guides'}</h2><nav>${same.map((x) => html`<a href="/${x.slug}">${x.name}</a>`)}</nav></aside></div>
+<aside aria-label="More pages"><h2>${g.group === 'convert' ? 'Other converters' : 'Other guides'}</h2><nav>${same.map((x) => html`<a href="/${x.slug}">${x.name}</a>`)}</nav>${ad('article-side')}</aside></div>
 ${ad('article-end', 'wrap')}
 <section class="wrap block faq"><h2>Questions</h2>${faqList(g.faqs)}</section>
-<section class="wrap block"><h2 class="more">${g.group === 'convert' ? 'Helpful guides' : 'Converters'}</h2>${cards(GUIDES.filter((x) => x.group !== g.group).slice(0, 6))}</section>`,
+<section class="wrap block"><h2 class="more">${g.group === 'convert' ? 'Helpful guides' : 'Converters'}</h2>${cards(GUIDES.filter((x) => x.group !== g.group).slice(0, 6))}</section>${ad('page-end', 'wrap')}`,
   });
 };
 
@@ -97,9 +97,9 @@ export const guideIndex = (req) => page(req, {
   title: 'Google Drive Link Converters and Guides | GDirect',
   description: 'Converters for Google Drive videos, PDFs, Docs, Sheets and Slides, and guides for the virus scan notice, download quota and direct link format.',
   schema: listSchema(req.base),
-  body: html`<section class="wrap guide-index"><h1>Converters and guides</h1><p class="lead">Pick the kind of file you want to share, or read how Google Drive downloads work.</p>
+  body: html`${ad('top-banner', 'wrap')}<section class="wrap guide-index"><h1>Converters and guides</h1><p class="lead">Pick the kind of file you want to share, or read how Google Drive downloads work.</p>
 <h2>Converters</h2>${cards(GUIDES.filter((g) => g.group === 'convert'))}${ad('below-tool')}
-<h2>Guides</h2>${cards(GUIDES.filter((g) => g.group === 'guide'))}</section>`,
+<h2>Guides</h2>${cards(GUIDES.filter((g) => g.group === 'guide'))}</section>${ad('page-end', 'wrap')}`,
 });
 
 // ---------- Download pages ----------
@@ -139,7 +139,7 @@ export const linkPreview = (_req, link) => shell({
 export const startDownload = (req, link, event) => {
   const href = `/d/${link.code}/file?e=${event}`;
   return notice(req, 'Your download is starting', html`<b>${fileTitle(link)}</b>${link.file_size ? html` <span class="muted">${size(link.file_size)}</span>` : ''}`, {
-    before: ad('download-top', 'wrap'), after: ad('download-bottom', 'wrap'),
+    before: html`${ad('download-left', 'rail rail-left')}${ad('download-right', 'rail rail-right')}${ad('download-top', 'wrap')}`, after: ad('download-bottom', 'wrap'),
     head: html`<noscript><meta http-equiv="refresh" content="0;url=${href}"></noscript>`,
     extra: html`<div id="start" data-file="${href}" data-next="${link.redirect_url}" data-delay="${link.redirect_delay}">
 <p>Next you will go to <b>${new URL(link.redirect_url).host}</b><span id="count"></span>. Your download will keep going.</p>

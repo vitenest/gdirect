@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
+import { AD_PLACES } from '../src/settings.js';
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140';
 const id = (n) => `1TestFile${String(n).padStart(24, '0')}`;
@@ -277,4 +278,14 @@ test('every page in the sitemap works and has its own title and valid schema', a
   }
   assert.equal(titles.size, urls.length);
   for (const path of ['/robots.txt', '/llms.txt', '/favicon.ico', '/site.webmanifest', '/assets/og.png']) assert.equal((await guest(path)).status, 200, path);
+});
+
+test('every ad place in the settings list is on a page, at most once per page', async () => {
+  const guest = client('6.0.0.7');
+  const link = await make(guest, id(25), { redirect_url: 'https://example.com/thanks' });
+  const pages = await Promise.all(['/', '/guides', '/google-docs-direct-download-link', link].map(async (path) => (await guest(path)).text));
+  for (const [key] of AD_PLACES) {
+    const counts = pages.map((text) => text.split(`data-vitenest-slot="${key}"`).length - 1);
+    assert.ok(Math.max(...counts) === 1, `${key}: ${counts}`);
+  }
 });

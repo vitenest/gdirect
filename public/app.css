@@ -133,9 +133,10 @@ summary { cursor: pointer; } .faq { display: grid; grid-template-columns: 1fr 1.
 /* Ads: invisible until an ad is inside */
 .ad { display: none; } .ad:has([data-vitenest-filled] > *) { display: block; }
 .ad::before { content: "Advertisement"; display: block; margin-bottom: 6px; text-align: center; font-size: .6875rem; color: var(--muted); }
-.ad.wrap { margin-top: 56px; } .stage .ad::before { color: #fff; }
+.ad.wrap { margin-top: 56px; } .ad.wrap:first-child { margin-block: 4px 16px; } .reading .ad { margin-top: 32px; } .stage .ad::before { color: #fff; }
 .rail { width: 160px; } @media (max-width: 1023px) { .rail { display: none !important; } }
 .rail-left, .rail-right { position: absolute; z-index: 2; top: 96px; } .rail-left { left: 28px; } .rail-right { right: 28px; }
+main:has(> .rail) { position: relative; } @media (max-width: 1219px) { main > .rail { display: none !important; } }
 @media (min-width: 1024px) { .stage:has(.rail [data-vitenest-filled] > *) .pitch { max-width: min(900px, 100% - 420px); } .stage:has(.rail [data-vitenest-filled] > *) .pitch h1 { margin-inline: 0; font-size: clamp(2.5rem, 4.6vw, 4.25rem); } }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 26px; font-size: .9375rem; } .chips span { margin-right: 6px; font-weight: 600; } .chips a { padding: 9px 17px; border-radius: 99px; color: #fff; font-weight: 500; background: var(--blue-dark); transition: background-color .15s; } .chips a:hover { background: #fff; color: var(--blue-dark); }
 
