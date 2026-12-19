@@ -1,0 +1,16 @@
+services:
+  gdirect:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      BASE_URL: ${BASE_URL:-}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    volumes:
+      - gdirect-data:/data
+
+volumes:
+  gdirect-data:

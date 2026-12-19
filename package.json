@@ -1,0 +1,19 @@
+{
+  "name": "gdirect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Direct download links for Google Drive files, with redirects, analytics and an admin panel.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
+    "express": "^5.3.0"
+  }
+}
