@@ -80,9 +80,11 @@ const refreshAds = (root) => {
   const boxes = [...root.querySelectorAll('.ad[data-place]')];
   boxes.forEach((box) => { box.replaceChildren(); fillAd(box); });
   return new Promise((done) => {
-    const until = Date.now() + 1200;
+    // Wait until every ad has drawn (not just its empty box), for 2.5 seconds at most.
+    const until = Date.now() + 2500;
     (function check() {
-      if (Date.now() > until || boxes.every((box) => box.querySelector('[data-vitenest-filled] > *'))) return done();
+      const drawn = boxes.every((box) => { const host = box.querySelector('[data-vitenest-filled]'); return host && adDrawn(host); });
+      if (Date.now() > until || drawn) return done();
       setTimeout(check, 100);
     })();
   });
@@ -249,30 +251,41 @@ if (form) {
   });
 
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-  const scrollToMiddle = (box) => {
-    const top = box.getBoundingClientRect().top + scrollY - (innerHeight - Math.min(box.offsetHeight, innerHeight - 120)) / 2;
-    glideTo(Math.max(0, top));
-  };
-  // A slow, steady glide (about 300 pixels a second, 1.5 to 4.5 seconds), so people see what passes on the way.
-  // Any wheel, touch or key from the person stops it at once.
-  function glideTo(target) {
-    if (smooth() === 'auto') return scrollTo(0, target);
-    const from = scrollY;
-    const distance = target - from;
-    const time = Math.min(4500, Math.max(1500, Math.abs(distance) / 0.3));
-    const start = performance.now();
+  // Where the page should be for the box to sit in the middle of the screen. Read again on every frame,
+  // because ads above it can grow while they load.
+  const middleOf = (box) => Math.max(0, box.getBoundingClientRect().top + scrollY - (innerHeight - Math.min(box.offsetHeight, innerHeight - 120)) / 2);
+  const scrollToMiddle = (box) => glideTo(box);
+  // A glide at one steady speed, about 900 pixels a second, from start to finish. It always heads for where the
+  // box is now, so ads that grow above it while loading cannot leave it short, and it finishes once the box has
+  // stayed put for a moment (12 seconds at most). Any wheel, touch or key from the person stops it.
+  function glideTo(box) {
+    const bottom = () => document.documentElement.scrollHeight - innerHeight;
+    const goal = () => Math.min(middleOf(box), bottom());
+    if (smooth() === 'auto') return scrollTo(0, goal());
+    const SPEED = 0.9; // pixels per millisecond
+    const begin = performance.now();
+    let last = begin;
+    let y = scrollY;
+    let settledSince = 0;
     let stopped = false;
     const stop = () => { stopped = true; };
     const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
     events.forEach((type) => addEventListener(type, stop, { once: true, passive: true }));
-    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    const finish = () => events.forEach((type) => removeEventListener(type, stop));
     (function step(now) {
       if (stopped) return;
-      const t = Math.min(1, (now - start) / time);
-      scrollTo(0, from + distance * ease(t));
-      if (t < 1) requestAnimationFrame(step);
-      else events.forEach((type) => removeEventListener(type, stop));
-    })(start);
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (Math.abs(scrollY - y) > 2) y = scrollY; // the browser moved the page to keep content steady as ads grew
+      const gap = goal() - y;
+      const move = Math.sign(gap) * Math.min(Math.abs(gap), SPEED * dt);
+      y += move;
+      scrollTo({ top: y, behavior: 'instant' }); // each step is instant; the glide itself sets the pace
+      if (Math.abs(goal() - y) < 1) settledSince ||= now;
+      else settledSince = 0;
+      if ((settledSince && now - settledSince > 1200) || now - begin > 12000) return finish();
+      requestAnimationFrame(step);
+    })(begin);
   }
 
   // ---- One link or many ----
