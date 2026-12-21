@@ -1,6 +1,6 @@
 // The home page. Product visuals are drawn in HTML and hidden from screen readers.
 
-import { html, logo, chart, num, ad } from './ui.js';
+import { html, logo, chart, num, ad, toolsBand } from './ui.js';
 import { GUIDES, HOME_FAQ } from './guides.js';
 
 const icon = (d) => html`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -96,4 +96,4 @@ ${policyNote}
 <nav class="chips" aria-label="Converters"><span>Convert something</span>${GUIDES.filter((g) => g.group === 'convert').map((g) => html`<a href="/${g.slug}">${g.chip}</a>`)}</nav>
 <section id="recent" class="recent" hidden><div class="bar"><h2>Made on this device</h2><button type="button" class="link" id="clear-recent">Clear list</button></div><ul></ul></section>
 </div>${scene}</section>
-${ad('below-tool', 'wrap')}${compare}${ad('middle-1', 'wrap')}${steps}${ad('middle-4', 'wrap')}${features}${ad('middle-2', 'wrap')}${insights(req)}${ad('middle-3', 'wrap')}${questions}${ad('page-end', 'wrap')}${closing}`;
+${ad('below-tool', 'wrap')}${compare}${ad('middle-1', 'wrap')}${steps}${ad('middle-4', 'wrap')}${features}${toolsBand}${ad('middle-2', 'wrap')}${insights(req)}${ad('middle-3', 'wrap')}${questions}${ad('page-end', 'wrap')}${closing}`;

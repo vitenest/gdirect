@@ -300,3 +300,11 @@ test('empty ad places are outlined on localhost and for the admin only', async (
   assert.ok(!await outlined(boss, '/', { headers }));
   assert.ok(await outlined(boss, '/?places=1', { headers }));
 });
+
+test('public pages link to the ViteNest tools in a new tab', async () => {
+  const guest = client('6.0.0.9');
+  for (const path of ['/', '/guides', '/google-docs-direct-download-link', '/terms']) {
+    const links = (await guest(path)).text.match(/<a href="https:\/\/vitenest\.com\/tools" target="_blank" rel="noopener"/g) ?? [];
+    assert.ok(links.length >= (path === '/terms' ? 3 : 4), `${path}: ${links.length}`);
+  }
+});

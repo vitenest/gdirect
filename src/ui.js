@@ -22,6 +22,7 @@ const render = (value) => {
 export const html = (strings, ...values) => new Safe(strings.reduce((out, s, i) => out + render(values[i - 1]) + s));
 
 export const CONTACT = 'https://vitenest.com/contact';
+export const TOOLS = 'https://vitenest.com/tools';
 export const num = (n) => Number(n ?? 0).toLocaleString('en-US');
 export const date = (ms) => (ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'Never');
 export const dateTime = (ms) => (ms ? `${date(ms)}, ${new Date(ms).toISOString().slice(11, 16)} UTC` : 'Never');
@@ -37,6 +38,12 @@ export const out = (href, label, cls) => html`<a href="${href}" target="_blank" 
 export const logo = html`<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 2h10a18 18 0 0 1 0 36H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#1a73e8"/><path d="M15.500 8h7v10H29L19 29.500 9 18h6.500z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M38 20a18 18 0 0 1-18 18v-4a14 14 0 0 0 14-14z" fill="#fbbc04"/></svg>`;
 
 const adSizes = new Map(AD_PLACES.map(([key, , sizes]) => [key, sizes]));
+const arrow = html`<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/** A link to the ViteNest tools page, opened in a new tab. */
+export const toolsLink = (label, cls) => out(TOOLS, html`${label}${arrow}`, cls);
+export const toolsBand = html`<section class="wrap tools-band" aria-labelledby="more-tools"><div><h2 id="more-tools">More free tools from ViteNest</h2>
+<p>GDirect is part of the ViteNest ecosystem. Explore more practical online tools for everyday digital work.</p></div>${toolsLink('Explore all ViteNest tools', 'btn white')}</section>`;
+
 /** A spot an ad manager can fill. It takes no room until it holds an ad, unless tags.showPlaces is on. */
 export const ad = (key, cls = '') => html`<div class="ad ${cls}" id="ad-${key}"><div data-vitenest-slot="${key}" data-size="${adSizes.get(key)}"></div></div>`;
 

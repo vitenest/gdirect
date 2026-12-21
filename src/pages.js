@@ -1,4 +1,4 @@
-import { html, shell, logo, out, post, status, analytics, num, date, size, ad, CONTACT } from './ui.js';
+import { html, shell, logo, out, post, status, analytics, num, date, size, ad, CONTACT, toolsLink, toolsBand } from './ui.js';
 import { homeBody, faqList } from './home.js';
 import { panel } from './panel.js';
 import { FORMATS } from './drive.js';
@@ -8,7 +8,7 @@ import { homeSchema, guideSchema, listSchema } from './seo.js';
 export { size };
 
 const home_ = (req) => (req.isAdmin ? '/admin' : '/dashboard');
-const menuLinks = html`<a href="/#how">How it works</a><a href="/#analytics">Analytics</a><a href="/guides">Converters and guides</a><a href="/#questions">Questions</a>`;
+const menuLinks = html`<a href="/#how">How it works</a><a href="/#analytics">Analytics</a><a href="/guides">Converters and guides</a><a href="/#questions">Questions</a>${toolsLink('More tools')}`;
 const header = (req) => html`<header class="top"><div class="wrap">
 <a class="brand" href="/">${logo}<span>GDirect</span></a>
 <nav class="sections" aria-label="Sections">${menuLinks}</nav>
@@ -26,6 +26,7 @@ const footer = html`<footer class="foot"><div class="wrap">
 <nav aria-label="Converters"><h2>Converters</h2>${guideLinks('convert')}</nav>
 <nav aria-label="Guides"><h2>Guides</h2>${guideLinks('guide')}<a href="/guides">All pages</a></nav>
 <nav aria-label="Company"><h2>GDirect</h2><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/disclaimer">Disclaimer</a>${out(CONTACT, 'Contact us')}</nav>
+<div class="foot-tools"><h2>ViteNest</h2><p>GDirect is part of the ViteNest ecosystem.</p>${toolsLink('Explore more tools', 'btn outline-dark')}</div>
 </div>
 <p class="independent"><strong>GDirect is not a Google product.</strong> We are a separate, independent company. We are not affiliated with, endorsed by, linked to or representing Google in any way. Google Drive is a trademark of Google LLC.</p>
 </div></footer>`;
@@ -89,7 +90,7 @@ ${g.body.map(block)}</article>
 <aside aria-label="More pages"><h2>${g.group === 'convert' ? 'Other converters' : 'Other guides'}</h2><nav>${same.map((x) => html`<a href="/${x.slug}">${x.name}</a>`)}</nav>${ad('article-side')}</aside></div>
 ${ad('article-end', 'wrap')}
 <section class="wrap block faq"><h2>Questions</h2>${faqList(g.faqs)}</section>
-<section class="wrap block"><h2 class="more">${g.group === 'convert' ? 'Helpful guides' : 'Converters'}</h2>${cards(GUIDES.filter((x) => x.group !== g.group).slice(0, 6))}</section>${ad('page-end', 'wrap')}`,
+<section class="wrap block"><h2 class="more">${g.group === 'convert' ? 'Helpful guides' : 'Converters'}</h2>${cards(GUIDES.filter((x) => x.group !== g.group).slice(0, 6))}</section>${ad('page-end', 'wrap')}${toolsBand}`,
   });
 };
 
@@ -99,7 +100,7 @@ export const guideIndex = (req) => page(req, {
   schema: listSchema(req.base),
   body: html`${ad('top-banner', 'wrap')}<section class="wrap guide-index"><h1>Converters and guides</h1><p class="lead">Pick the kind of file you want to share, or read how Google Drive downloads work.</p>
 <h2>Converters</h2>${cards(GUIDES.filter((g) => g.group === 'convert'))}${ad('below-tool')}
-<h2>Guides</h2>${cards(GUIDES.filter((g) => g.group === 'guide'))}</section>${ad('page-end', 'wrap')}`,
+<h2>Guides</h2>${cards(GUIDES.filter((g) => g.group === 'guide'))}</section>${ad('page-end', 'wrap')}${toolsBand}`,
 });
 
 // ---------- Download pages ----------
