@@ -60,13 +60,13 @@ const toolForm = (redirect = false, bulk = false, user = false) => html`<form cl
 <textarea id="urls" name="urls" rows="5" spellcheck="false" autocomplete="off" placeholder="https://drive.google.com/file/d/…\nhttps://drive.google.com/file/d/…"></textarea>
 <div class="bulk-bar"><span id="bulk-count" aria-live="polite">No links yet</span><button class="btn primary" id="bulk-go">Convert all</button></div></div>
 <div class="redirect-fields" id="format-field" hidden><div><label for="format">Download as</label><select id="format" name="format">${formatOptions}</select></div></div>
-<label class="check"><input type="checkbox" id="track"${user ? html` checked` : ''}><span>Track opens and downloads <small class="tag">${user ? 'Saved to your dashboard' : 'Free account'}</small></span></label>
-<p class="track-note" id="track-note" hidden>Tracking needs a free account, so your links and their numbers are kept private to you. <a href="/login">Log in</a> or <a href="/signup">sign up free</a>. Converting stays free without an account.</p>
 <label class="check"><input type="checkbox" id="use-redirect"${redirect ? html` checked` : ''}><span>Send people to a page after the download starts</span></label>
 <div class="redirect-fields" id="redirect-fields" hidden>
 <div><label for="redirect_url">Page to open</label><input id="redirect_url" name="redirect_url" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com/thanks"></div>
 <div><label for="redirect_delay">Open it after</label><select id="redirect_delay" name="redirect_delay">${delays()}</select></div>
 </div>
+<label class="check"><input type="checkbox" id="track"${user ? html` checked` : ''}><span>Track opens and downloads <small class="tag">${user ? 'Saved to your dashboard' : 'Login needed'}</small></span></label>
+<p class="track-note" id="track-note" hidden>You need to be logged in to track links, so your links and their numbers stay private to you. <a href="/login">Log in</a> or <a href="/signup">sign up</a>. Converting links works without logging in.</p>
 <p class="error" id="error" role="alert" hidden></p>
 <div class="result-wrap" id="result" hidden>${ad('result-top')}<div class="result" aria-live="polite">
 <p class="file"><b id="r-name"></b> <span id="r-size"></span></p>
