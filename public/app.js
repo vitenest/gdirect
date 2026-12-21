@@ -50,7 +50,14 @@ showRecent();
 // ---------- Phone menu ----------
 
 const menu = $('.menu');
-document.addEventListener('click', (event) => { if (menu?.open && !event.target.closest('.menu > summary')) menu.open = false; });
+document.addEventListener('click', (event) => {
+  // Close when a link is chosen or the click lands outside the panel.
+  if (menu?.open && !event.target.closest('.menu > summary') && (event.target.closest('a') || !event.target.closest('.menu-panel'))) menu.open = false;
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary').focus(); }
+});
+menu?.addEventListener('toggle', () => menu.querySelector('summary').setAttribute('aria-label', menu.open ? 'Close menu' : 'Open menu'));
 
 // ---------- Generator ----------
 

@@ -53,7 +53,7 @@ input[readonly] { background: var(--tint); }
 
 /* Header and footer */
 .top { position: sticky; z-index: 10; top: 0; background: rgb(255 255 255 / .9); backdrop-filter: blur(14px); } .soft .top { background: rgb(243 247 254 / .9); }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 16px; } .top .sections { margin-left: 28px; margin-right: auto; }
+.top .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 76px; gap: 16px; } .top .brand { justify-self: start; } .top .sections { justify-self: center; } .top .account { justify-self: end; }
 .top nav { display: flex; align-items: center; gap: 26px; font-size: .9375rem; font-weight: 500; }
 .top nav a:not(.btn), .top .link { color: var(--ink); font-weight: 500; } .top nav a:not(.btn):hover, .top .link:hover, .top nav [aria-current] { color: var(--blue-dark) !important; }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; }
@@ -163,7 +163,15 @@ pre { margin: 16px 0 0; padding: 18px 20px; overflow-x: auto; border-radius: 16p
 .guide-index { padding-top: 64px; } .guide-index h1 { font-size: clamp(2.25rem, 5vw, 4rem); letter-spacing: -0.045em; } .guide-index .lead { margin-top: 18px; } .guide-index h2 { margin-top: 56px; font-size: 1.75rem; } .guide-index .ad { margin-top: 40px; }
 
 /* Phone menu */
-.menu { display: none; position: relative; } .menu summary { display: grid; place-items: center; width: 42px; height: 42px; margin-right: -8px; border-radius: 50%; list-style: none; } .menu summary::-webkit-details-marker { display: none; } .menu summary svg { width: 24px; } .menu[open] summary { background: var(--blue-tint); } .top .menu nav { position: absolute; top: 52px; right: -6px; display: grid; gap: 0; width: 250px; padding: 10px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 24px 50px -16px rgb(10 31 68 / .35); } .top .menu nav a { padding: 13px 14px; border-radius: 12px; }
+.menu { display: none; } .menu summary { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 50%; list-style: none; cursor: pointer; transition: background-color .15s; } .menu summary:hover { background: var(--tint); } .menu summary::-webkit-details-marker { display: none; }
+.menu summary svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } .menu .i-close, .menu[open] .i-open { display: none; } .menu[open] .i-close { display: inline; } .menu[open] summary { background: var(--blue-tint); color: var(--blue-dark); }
+.menu-panel { position: absolute; top: calc(100% + 4px); right: 12px; width: min(420px, calc(100% - 24px)); padding: 10px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 28px 60px -18px rgb(10 31 68 / .4); animation: drop .18s ease-out; }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+.top .menu-panel nav { display: grid; gap: 2px; font-size: 1.0625rem; } .top .menu-panel nav a { display: flex; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 14px; } .top .menu-panel nav a:hover { background: var(--tint); }
+.menu-account { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); } .menu-account .btn { min-height: 48px; } .menu-account .btn:only-child { grid-column: 1 / -1; }
+@media (prefers-reduced-motion: reduce) { .menu-panel { animation: none; } }
+@media (max-width: 1080px) { .top .sections { display: none; } .menu { display: block; } .top .wrap { grid-template-columns: 1fr auto auto; } }
+@media (max-width: 520px) { .top .account a:not(.btn) { display: none; } .menu-panel { right: 8px; width: calc(100% - 16px); } }
 
 /* Panel */
 .panel-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); flex: 1; } .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 26px; padding: 26px 18px; background: #fff; border-right: 1px solid var(--line); overflow-y: auto; } .side .brand { padding-left: 8px; } .side nav { display: grid; gap: 3px; } .side nav a { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 13px; color: #35425a; font-size: .9375rem; font-weight: 500; white-space: nowrap; } .side nav a:hover { background: var(--tint); } .side nav [aria-current] { background: var(--blue-tint); color: var(--blue-dark); font-weight: 600; } .side-label { padding: 12px 13px 5px; font-size: .8125rem; color: var(--muted); } .side-end { margin-top: auto; padding: 0 13px; font-size: .9375rem; } .side-end small { overflow: hidden; text-overflow: ellipsis; }
@@ -198,7 +206,7 @@ table { width: 100%; border-collapse: collapse; font-size: .9375rem; } th { text
 .facts { display: grid; gap: 12px; } .facts div { display: grid; grid-template-columns: 180px 1fr; gap: 16px; } .facts dt { color: var(--muted); } .facts dd { overflow-wrap: anywhere; min-width: 0; font-weight: 500; }
 
 @media (max-width: 1080px) { .phone { right: 4%; } .toast { left: 3%; } .shapes { width: 250px; } .insights { padding: 48px; gap: 40px; } }
-@media (max-width: 960px) { .sections { display: none !important; } .menu { display: block; } .top .wrap > nav:not(.sections) { margin-left: auto; } .reading { grid-template-columns: minmax(0, 1fr); gap: 48px; } .reading aside { position: static; }
+@media (max-width: 960px) { .reading { grid-template-columns: minmax(0, 1fr); gap: 48px; } .reading aside { position: static; }
   .panel-layout { display: block; } .side { position: static; height: auto; flex-flow: row wrap; align-items: center; gap: 10px 16px; padding: 14px 18px 10px; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; } .side nav { order: 3; display: flex; flex-basis: 100%; overflow-x: auto; } .side-label { display: none; } .side-end { display: flex; align-items: center; gap: 14px; margin: 0 0 0 auto; padding: 0; } .side-end small { max-width: 150px; white-space: nowrap; } .panel-layout .app { padding: 24px 18px 40px; } }
 @media (max-width: 860px) {
   .block { padding-top: 104px; } .heading { margin-bottom: 40px; } .versus, .insights, .faq, .three { grid-template-columns: minmax(0, 1fr); } .faq { gap: 24px; } .steps { grid-template-columns: 1fr; gap: 40px; } .bento > div, .bento > .wide { grid-column: 1 / -1; padding: 32px; } .bento .picture { min-height: 150px; }

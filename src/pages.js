@@ -12,10 +12,14 @@ const menuLinks = html`<a href="/#how">How it works</a><a href="/#analytics">Ana
 const header = (req) => html`<header class="top"><div class="wrap">
 <a class="brand" href="/">${logo}<span>GDirect</span></a>
 <nav class="sections" aria-label="Sections">${menuLinks}</nav>
-<nav>${req.user
+<nav class="account" aria-label="Account">${req.user
     ? html`<a class="btn primary" href="${home_(req)}">Open panel</a>`
     : html`<a href="/login">Log in</a><a class="btn primary" href="/signup">Sign up</a>`}</nav>
-<details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary><nav aria-label="Menu">${menuLinks}</nav></details>
+<details class="menu"><summary aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16"/><path class="i-close" d="M6 6l12 12M18 6 6 18"/></svg></summary>
+<div class="menu-panel"><nav aria-label="Menu">${menuLinks}</nav>
+<div class="menu-account">${req.user
+    ? html`<a class="btn primary" href="${home_(req)}">Open panel</a>`
+    : html`<a class="btn outline" href="/login">Log in</a><a class="btn primary" href="/signup">Sign up free</a>`}</div></div></details>
 </div></header>`;
 
 const guideLinks = (group) => GUIDES.filter((g) => g.group === group).map((g) => html`<a href="/${g.slug}">${g.name}</a>`);
