@@ -28,13 +28,14 @@ const guideLinks = (group) => GUIDES.filter((g) => g.group === group).map((g) =>
 const footer = html`<footer class="foot"><div class="wrap">
 <div class="foot-main">
 <div><a class="brand" href="/">${logo}<span>GDirect</span></a>
-<p>A product of ${out('https://vitenest.com', 'ViteNest')}<br>Developed by ${out('https://viterank.com', 'ViteRank')}</p></div>
+<p class="foot-about">Free Google Drive direct download link generator. Turn any shared Drive file into a link that starts the download straight away, with no preview page. No login required.</p></div>
 <nav aria-label="Converters"><h2>Converters</h2>${guideLinks('convert')}</nav>
 <nav aria-label="Guides"><h2>Guides</h2>${guideLinks('guide')}<a href="/guides">All pages</a></nav>
 <nav aria-label="Company"><h2>GDirect</h2><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/disclaimer">Disclaimer</a>${out(CONTACT, 'Contact us')}</nav>
 <div class="foot-tools"><h2>ViteNest</h2><p>GDirect is part of the ViteNest ecosystem.</p>${toolsLink('Explore more tools', 'btn outline-dark')}</div>
 </div>
 <p class="independent"><strong>GDirect is not a Google product.</strong> We are a separate, independent company. We are not affiliated with, endorsed by, linked to or representing Google in any way. Google Drive is a trademark of Google LLC.</p>
+<div class="foot-bottom"><p>© ${new Date().getFullYear()} GDirect. All rights reserved.</p><p>A product of ${out('https://vitenest.com', 'ViteNest')}<span aria-hidden="true"> · </span>Developed by ${out('https://viterank.com', 'ViteRank')}</p></div>
 </div></footer>`;
 
 // req.tags and req.base are set by the app. Tags are only there on pages that may load ads.
