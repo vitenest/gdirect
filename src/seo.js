@@ -2,6 +2,9 @@
 
 import { GUIDES, HOME_FAQ } from './guides.js';
 
+/** The day this version started: pages change with each release. */
+const UPDATED = new Date().toISOString().slice(0, 10);
+
 const ORG = { '@type': 'Organization', '@id': 'https://vitenest.com/#organization', name: 'ViteNest', url: 'https://vitenest.com', contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: 'https://vitenest.com/contact' } };
 
 const faqPage = (faqs) => ({
@@ -44,7 +47,7 @@ export const listSchema = (base) => graph(ORG, site(base), {
 
 export const sitemap = (base) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', 'guides', ...GUIDES.map((g) => g.slug), 'terms', 'privacy', 'disclaimer'].map((path) => `<url><loc>${base}/${path}</loc><lastmod>2026-12-19</lastmod></url>`).join('\n')}
+${['', 'guides', ...GUIDES.map((g) => g.slug), 'terms', 'privacy', 'disclaimer'].map((path) => `<url><loc>${base}/${path}</loc><lastmod>${UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 
@@ -61,7 +64,7 @@ export const llms = (base) => `# GDirect
 
 > GDirect converts Google Drive share links into links that start the download directly. It is free and needs no login. It is an independent service from ViteNest and is not affiliated with Google.
 
-How it works: share a file in Google Drive as "Anyone with the link", paste the link at ${base}/, and get a short link such as ${base}/d/CODE. Opening it starts the download from Google Drive without the preview page or the "can't scan this file for viruses" notice. An optional redirect opens another page after the download starts. A free account adds analytics and link editing.
+How it works: share a file in Google Drive as "Anyone with the link", paste the link at ${base}/ (or up to 20 links at once at ${base}/google-drive-bulk-link-converter). With no redirect and no tracking you get two links: a short one such as ${base}/d/CODE and Google's own long address (https://drive.usercontent.google.com/download?id=FILE_ID&export=download&confirm=t). With a redirect or tracking you get only the short link. Opening a link starts the download from Google Drive without the preview page or the "can't scan this file for viruses" notice for most visitors. An optional redirect opens another page after the download starts. A free account adds tracking of opens and downloads, and link editing.
 
 Limits: Google Drive sets file size and download limits. Private files, folders and deleted files do not work. Files are not scanned for viruses. Pirated content is not allowed.
 

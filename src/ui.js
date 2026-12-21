@@ -80,18 +80,18 @@ ${noindex && html`<meta name="robots" content="noindex">`}
 <script src="/assets/app.js?v=${version}" defer></script>
 ${schema && jsonLd(schema)}
 ${head}
-${tags?.adsOn && adHead(tags.adCode)}</head>
+${tags?.adsOn && adHead(tags.adCode, tags.adHosts)}</head>
 <body class="${cls}${tags?.showPlaces && ' show-places'}">${tags?.gtmId && gtmBody(tags.gtmId)}${body}</body>
 </html>`);
 }
 
 /** Opens the connection to the ad server and fetches its list of ads while the page is still loading. */
-function adHead(code) {
+function adHead(code, hosts = []) {
   const src = code.match(/src=["'](https:\/\/[^"']+\/embed\.js)["']/)?.[1];
   const site = code.match(/data-site=["']([\w-]+)["']/)?.[1];
   if (!src || !site) return trusted(code);
   const origin = new URL(src).origin;
-  return html`<link rel="preconnect" href="${origin}" crossorigin><link rel="preload" href="${origin}/embed/${site}" as="fetch" crossorigin="anonymous">${trusted(code)}`;
+  return html`<link rel="preconnect" href="${origin}" crossorigin><link rel="preload" href="${origin}/embed/${site}" as="fetch" crossorigin="anonymous">${hosts.map((host) => html`<link rel="preconnect" href="${host}">`)}${trusted(code)}`;
 }
 
 /** A button that posts. Destructive ones ask first through data-confirm. */

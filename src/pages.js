@@ -49,7 +49,7 @@ const delays = (selected = 5) => [...new Set([3, 5, 10, 20, 30, 60, selected])].
 
 const formatOptions = html`${Object.entries(FORMATS).map(([kind, formats]) => Object.entries(formats).map(([value, label]) => html`<option value="${value}" data-kind="${kind}">${label}</option>`))}`;
 export const BULK_MAX = 20;
-const toolForm = (redirect = false, bulk = false, user = false) => html`<form class="tool" id="generator" data-mode="${bulk ? 'bulk' : 'one'}" data-user="${user ? '1' : '0'}" novalidate>
+const toolForm = (redirect = false, bulk = false, user = false) => html`<form class="tool" id="generator" data-mode="${bulk ? 'bulk' : 'one'}" data-user="${user ? '1' : '0'}" toolname="convert_google_drive_link" tooldescription="Convert a Google Drive, Docs, Sheets or Slides share link into a direct download link. The file must be shared as Anyone with the link." novalidate>
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="modes" role="group" aria-label="How many links"><button type="button" data-mode="one" aria-pressed="${bulk ? 'false' : 'true'}">One link</button><button type="button" data-mode="bulk" aria-pressed="${bulk ? 'true' : 'false'}">Bulk links</button></div>
 <div class="one-only"><label for="url">Google Drive share link</label>
@@ -248,8 +248,13 @@ ${link.status !== 'disabled' && post(`/dashboard/${link.code}/delete`, 'Delete l
 
 // ---------- Policies ----------
 
+const LEGAL_DESCRIPTIONS = {
+  'Terms of use': 'The rules for using GDirect, the free Google Drive direct download link generator: what you may share, how links are removed and what we cannot promise.',
+  'Privacy policy': 'What GDirect records when you convert a Google Drive link or open a download link, how long we keep it, and how analytics work without storing visitor IP addresses.',
+  Disclaimer: 'GDirect is an independent tool, not a Google product. Files stay on Google Drive, are not scanned by us, and Google sets the size and download limits.',
+};
 const legal = (req, title, body) => page(req, {
-  title: `${title} | GDirect`,
+  title: `${title} | GDirect`, description: LEGAL_DESCRIPTIONS[title],
   body: html`<article class="wrap legal"><h1>${title}</h1><p class="muted">Last updated 19 December 2026</p>${body}</article>`,
 });
 

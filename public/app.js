@@ -88,23 +88,42 @@ const refreshAds = (root) => {
   });
 };
 
-// After the top ad has shown for a moment, bring the converter into view, unless the person has already moved.
+/** True once an ad shows something: an image or video, or a drawn ad inside its frame (not just an empty frame). */
+const adDrawn = (host) => {
+  const big = (el) => el.offsetWidth > 10 && el.offsetHeight > 10;
+  const frame = host.querySelector('iframe');
+  if (!frame) return [...host.querySelectorAll('img, video, a, div div, ins, canvas')].some(big);
+  try {
+    const doc = frame.contentDocument;
+    return !doc || [...doc.querySelectorAll('iframe, img, video, a, div, ins, canvas')].some(big);
+  } catch { return true; } // a frame from another site: its own load is all we can see
+};
+
+// Bring the converter into view only once the ads on the screen have drawn and been seen for a second,
+// and only if the person has not moved the page themselves.
 (() => {
   const tool = $('#generator');
   if (!tool || location.hash || !$('script[data-site]')) return;
   let moved = false;
   const stop = () => { moved = true; };
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((type) => addEventListener(type, stop, { once: true, passive: true }));
-  const until = Date.now() + 6000;
+  const giveUp = Date.now() + 10000;
+  const onScreen = () => [...document.querySelectorAll('[data-vitenest-filled]')].filter((host) => {
+    const rect = host.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && rect.top < innerHeight && rect.bottom > 0;
+  });
   (function wait() {
-    if (moved || Date.now() > until) return;
-    const topAd = [...document.querySelectorAll('[data-vitenest-filled]')].find((host) => host.firstElementChild && host.getBoundingClientRect().top < innerHeight / 2);
-    if (!topAd) return setTimeout(wait, 200);
+    if (moved) return;
+    const ads = onScreen();
+    const ready = ads.length && ads.every(adDrawn);
+    const late = Date.now() > giveUp;
+    if (!ready && !late) return setTimeout(wait, 200);
+    if (late && !ads.some(adDrawn)) return; // no ad showed at all: leave the page where it is
     setTimeout(() => {
       if (moved || scrollY > 40) return;
       const header = $('.top')?.offsetHeight ?? 0;
       scrollTo({ top: tool.getBoundingClientRect().top + scrollY - header - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }, 1500);
+    }, 1000);
   })();
 })();
 const showPlaces = document.body.classList.contains('show-places');
@@ -388,7 +407,7 @@ if (form) {
   const modelContext = document.modelContext ?? navigator.modelContext;
   modelContext?.registerTool?.({
     name: 'create_direct_download_link',
-    description: 'Convert a Google Drive, Docs, Sheets or Slides share link into a public link that starts the download directly. The file must be shared as "Anyone with the link". Returns the new link, file name and size.',
+    description: 'Convert a Google Drive, Docs, Sheets or Slides share link into a public link that starts the download directly, skipping the preview and the virus scan notice. The file must be shared as "Anyone with the link". Returns a short link, Google\'s own long link when there is no redirect, the file name and size.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -403,12 +422,37 @@ if (form) {
       try {
         const { url, format, redirect_url, redirect_delay } = input ?? {};
         const data = await createLink({ url, format, redirect_url, redirect_delay });
-        return JSON.stringify({ direct_link: data.url, file_name: data.name, file_size: data.size, note: data.warning });
+        return JSON.stringify({ direct_link: data.url, long_link: data.long ?? undefined, file_name: data.name, file_size: data.size, note: data.warning });
       } catch (error) {
         return JSON.stringify({ error: error.shown ? error.message : 'The link could not be created. Try again.' });
       }
     },
   })?.catch?.(() => { /* the browser refused the tool; the form still works */ });
+  modelContext?.registerTool?.({
+    name: 'create_direct_download_links',
+    description: 'Convert up to 20 Google Drive share links at once into direct download links. Each file must be shared as "Anyone with the link". Returns one result per link, in the same order, with an error for links that could not be converted.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        urls: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 20, description: 'Google Drive share links' },
+        redirect_url: { type: 'string', description: 'Optional web page to open after each download starts' },
+      },
+      required: ['urls'],
+    },
+    async execute(input) {
+      const urls = [...new Set((input?.urls ?? []).map(String))].slice(0, 20);
+      const results = [];
+      for (const url of urls) {
+        try {
+          const data = await createLink({ url, redirect_url: input?.redirect_url });
+          results.push({ url, direct_link: data.url, long_link: data.long ?? undefined, file_name: data.name, file_size: data.size });
+        } catch (error) {
+          results.push({ url, error: error.shown ? error.message : 'The link could not be created.' });
+        }
+      }
+      return JSON.stringify(results);
+    },
+  })?.catch?.(() => { /* the browser refused the tool */ });
 }
 
 // ---------- Download, then redirect ----------

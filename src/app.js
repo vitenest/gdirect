@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { openDb, newCode, stats, LINK_COUNTS } from './db.js';
 import { createSettings, SettingError } from './settings.js';
+import { adHostFinder } from './adhosts.js';
 import { bySlug } from './guides.js';
 import { sitemap, robots, llms } from './seo.js';
 import { parseDriveUrl, downloadUrl, cleanFormat, probe as realProbe, withCache, LinkError } from './drive.js';
@@ -19,7 +20,7 @@ const CREATE_ERRORS = {
   not_found: 'Google Drive says this file does not exist. Check the link, or whether the file was deleted.',
 };
 
-export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustProxy = 1, probe = realProbe }) {
+export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustProxy = 1, probe = realProbe, adHosts = adHostFinder() }) {
   const db = openDb(dataDir);
   const auth = createAuth(db, { adminUser, adminPassword });
   const settings = createSettings(db);
@@ -42,6 +43,7 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
     // Outline the empty ad places on a developer's computer, and for the admin on request.
     req.tags.showPlaces = ['localhost', '127.0.0.1'].includes(req.hostname) || (req.isAdmin && req.query.places === '1');
     if (req.tags.gtmId || (req.tags.adsOn && req.tags.adCode)) res.set('Content-Security-Policy', WITH_ADS);
+    req.tags.adHosts = req.tags.adsOn ? adHosts(req.tags.adCode, req.base && new URL(req.base).origin) : [];
     next();
   };
 

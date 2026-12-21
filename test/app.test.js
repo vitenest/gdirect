@@ -12,6 +12,7 @@ before(async () => {
   const created = createApp({
     dataDir: ':memory:', adminUser: 'boss', adminPassword: 'test-admin-pass',
     probe: async (link) => results.get(link.file_id) ?? { status: 'ok', name: 'big.zip', size: 5e9 },
+    adHosts: () => ['https://ads.example'],
   });
   db = created.db;
   await new Promise((resolve) => { server = created.app.listen(0, '127.0.0.1', resolve); });
@@ -297,7 +298,7 @@ test('every ad place with a ViteNest name is on a page once, and the ad list loa
   }
   // The ad code is in the head, after a preload of the ad list.
   const head = pages[0].slice(0, pages[0].indexOf('</head>'));
-  assert.ok(head.includes('<link rel="preload" href="https://vitenest.com/embed/vn_test" as="fetch" crossorigin="anonymous">') && head.includes('data-site="vn_test"'));
+  assert.ok(head.includes('<link rel="preload" href="https://vitenest.com/embed/vn_test" as="fetch" crossorigin="anonymous">') && head.includes('data-site="vn_test"') && head.includes('<link rel="preconnect" href="https://ads.example">'));
 });
 
 test('empty ad places are outlined on localhost and for the admin only', async () => {
