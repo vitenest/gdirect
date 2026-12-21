@@ -262,3 +262,4 @@ table { width: 100%; border-collapse: collapse; font-size: .9375rem; } th { text
 .b-copies { display: flex; flex-wrap: wrap; gap: 8px; } .bulk-list .link-label { margin: 2px 2px -2px; }
 .result .link-label + .row, #r-long-box .row { margin-top: 0; }
 .result .link-label { margin-bottom: -8px; } #r-long-box { display: grid; gap: 6px; } #r-long-box .link-label { margin-bottom: 0; }
+.result-wrap .ad[id*="-gap-"] { margin-top: 18px; }

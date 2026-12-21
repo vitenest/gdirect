@@ -75,6 +75,38 @@ const fillAd = (box) => {
   box.append(host);
 };
 const fillAds = (root = document) => root.querySelectorAll('.ad[data-place]').forEach(fillAd);
+/** Fresh hosts, so every new result gets new ads. Resolves once they hold an ad, or after 1.2 seconds. */
+const refreshAds = (root) => {
+  const boxes = [...root.querySelectorAll('.ad[data-place]')];
+  boxes.forEach((box) => { box.replaceChildren(); fillAd(box); });
+  return new Promise((done) => {
+    const until = Date.now() + 1200;
+    (function check() {
+      if (Date.now() > until || boxes.every((box) => box.querySelector('[data-vitenest-filled] > *'))) return done();
+      setTimeout(check, 100);
+    })();
+  });
+};
+
+// After the top ad has shown for a moment, bring the converter into view, unless the person has already moved.
+(() => {
+  const tool = $('#generator');
+  if (!tool || location.hash || !$('script[data-site]')) return;
+  let moved = false;
+  const stop = () => { moved = true; };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((type) => addEventListener(type, stop, { once: true, passive: true }));
+  const until = Date.now() + 6000;
+  (function wait() {
+    if (moved || Date.now() > until) return;
+    const topAd = [...document.querySelectorAll('[data-vitenest-filled]')].find((host) => host.firstElementChild && host.getBoundingClientRect().top < innerHeight / 2);
+    if (!topAd) return setTimeout(wait, 200);
+    setTimeout(() => {
+      if (moved || scrollY > 40) return;
+      const header = $('.top')?.offsetHeight ?? 0;
+      scrollTo({ top: tool.getBoundingClientRect().top + scrollY - header - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }, 1500);
+  })();
+})();
 const showPlaces = document.body.classList.contains('show-places');
 const nearAds = 'IntersectionObserver' in window && new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
   if (!isIntersecting) return;
@@ -250,7 +282,7 @@ if (form) {
     $('#b-summary').textContent = `Converting ${links.length} link${links.length === 1 ? '' : 's'}…`;
     copyAll.disabled = true;
     $('#bulk-result').hidden = false;
-    fillAds($('#bulk-result'));
+    await refreshAds($('#bulk-result'));
     scrollToMiddle($('.result.bulk', form));
     let next = 0; let failed = 0;
     const one = async () => {
@@ -336,8 +368,8 @@ if (form) {
       $('#r-long').value = data.long ?? '';
       if (data.manage) $('#r-manage a').href = data.manage;
       $('#result').hidden = false;
-      fillAds($('#result'));
-      // Bring the new link into view.
+      // New ads go between the converter and the link; the page then glides down past them to the link.
+      await refreshAds($('#result'));
       scrollToMiddle($('.result', form));
       if (!data.manage) {
         saveRecent([{ name: data.name, url: data.url }, ...readRecent()].slice(0, 8));

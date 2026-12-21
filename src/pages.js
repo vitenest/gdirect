@@ -68,7 +68,7 @@ const toolForm = (redirect = false, bulk = false, user = false) => html`<form cl
 <label class="check"><input type="checkbox" id="track"${user ? html` checked` : ''}><span>Track opens and downloads <small class="tag">${user ? 'Saved to your dashboard' : 'Login needed'}</small></span></label>
 <p class="track-note" id="track-note" hidden>You need to be logged in to track links, so your links and their numbers stay private to you. <a href="/login">Log in</a> or <a href="/signup">sign up</a>. Converting links works without logging in.</p>
 <p class="error" id="error" role="alert" hidden></p>
-<div class="result-wrap" id="result" hidden>${ad('result-top')}<div class="result" aria-live="polite">
+<div class="result-wrap" id="result" hidden>${ad('result-gap-1')}${ad('result-gap-2')}${ad('result-gap-3')}${ad('result-top')}<div class="result" aria-live="polite">
 <p class="file"><b id="r-name"></b> <span id="r-size"></span></p>
 <p class="link-label" id="r-short-label" hidden>Short link</p>
 <div class="row"><input id="r-url" type="text" readonly aria-label="Your short direct link"><button type="button" class="btn primary" data-copy="#r-url">Copy link</button></div>
@@ -76,7 +76,7 @@ const toolForm = (redirect = false, bulk = false, user = false) => html`<form cl
 <div class="row"><input id="r-long" type="text" readonly aria-label="Your long Google Drive download link"><button type="button" class="btn outline" data-copy="#r-long">Copy long link</button></div></div><p class="warning" id="r-warning" hidden></p><p id="r-manage" hidden><a href="/dashboard">See its opens and downloads</a></p>
 <button type="button" class="again" data-again>Convert another link</button>
 </div>${ad('result-bottom')}</div>
-<div class="result-wrap" id="bulk-result" hidden>${ad('bulk-top')}<div class="result bulk" aria-live="polite">
+<div class="result-wrap" id="bulk-result" hidden>${ad('bulk-gap-1')}${ad('bulk-gap-2')}${ad('bulk-gap-3')}${ad('bulk-top')}<div class="result bulk" aria-live="polite">
 <div class="bar"><p class="file"><b id="b-summary"></b></p><div class="b-copies"><button type="button" class="btn primary" id="b-copy" disabled>Copy all short links</button><button type="button" class="btn outline" id="b-copy-long" hidden>Copy all long links</button></div></div>
 <ol class="bulk-list" id="b-list"></ol>
 <button type="button" class="again" data-again>Convert more links</button>
