@@ -3,25 +3,36 @@
 export const DEFAULT_AD_CODE = '<script async src="https://vitenest.com/embed.js" data-site="vn_fbbe87f4de75f4a8411e3af6"></script>';
 const DEFAULTS = { ads_on: '1', ad_code: DEFAULT_AD_CODE, gtm_id: '', google_verify: '' };
 
-/** Places in our pages that an ad manager can fill by key, or by the CSS selector #ad-KEY. */
+/**
+ * Places in our pages that an ad manager can fill by key, or by the CSS selector #ad-KEY.
+ * Each place has a key for computers (1024 px and wider) and, unless it only fits a wide screen,
+ * a second key ending in -mobile for phones and tablets. Only the key for the visitor's screen is on the page.
+ * [key, where, computer size, phone and tablet size or null]
+ */
 export const AD_PLACES = [
-  ['top-banner', 'Top of the home, converter and guide pages, under the menu. Use this or ViteNest’s own top place, not both', '728 × 90 or 320 × 50', 'All'],
-  ['tool-left', 'Left of the converter', '160 × 600', 'Desktop'],
-  ['tool-right', 'Right of the converter', '160 × 600', 'Desktop'],
-  ['below-tool', 'Under the converter', '728 × 90, or 300 × 250 on phones', 'All'],
-  ['middle-1', 'Home page, after the comparison', '970 × 250 or 728 × 90', 'All'],
-  ['middle-4', 'Home page, after the three steps', '970 × 250 or 728 × 90', 'All'],
-  ['middle-2', 'Home page, after the features', '970 × 250 or 728 × 90', 'All'],
-  ['middle-3', 'Home page, before the questions', '970 × 250 or 728 × 90', 'All'],
-  ['article-middle', 'Inside a guide, after its steps', '728 × 90 or 300 × 250', 'All'],
-  ['article-side', 'Beside a guide, under the list of pages', '300 × 250', 'All'],
-  ['article-end', 'After a guide, before its questions', '728 × 90 or 300 × 250', 'All'],
-  ['page-end', 'End of the home, converter and guide pages', '970 × 250 or 728 × 90', 'All'],
-  ['download-top', 'Download page, above the file. Use this or ViteNest’s own top place, not both', '728 × 90 or 320 × 100', 'All'],
-  ['download-bottom', 'Download page, under the file', '300 × 250', 'All'],
-  ['download-left', 'Download page, left of the file', '160 × 600', 'Wide screens'],
-  ['download-right', 'Download page, right of the file', '160 × 600', 'Wide screens'],
+  ['top-banner', 'Top of the home, converter and guide pages, under the menu. Use this or ViteNest’s own top place, not both', '728 × 90', '320 × 50 or 320 × 100'],
+  ['tool-left', 'Left of the converter', '160 × 600', null],
+  ['tool-right', 'Right of the converter', '160 × 600', null],
+  ['result-top', 'Above the new direct link, after someone converts', '728 × 90', '320 × 100'],
+  ['result-bottom', 'Under the new direct link, after someone converts', '728 × 90', '300 × 250'],
+  ['bulk-top', 'Above the list of new links, after a bulk convert', '728 × 90', '320 × 100'],
+  ['bulk-bottom', 'Under the list of new links, after a bulk convert', '728 × 90', '300 × 250'],
+  ['below-tool', 'Under the converter', '728 × 90', '300 × 250'],
+  ['middle-1', 'Home page, after the comparison', '970 × 250 or 728 × 90', '300 × 250'],
+  ['middle-4', 'Home page, after the three steps', '970 × 250 or 728 × 90', '300 × 250'],
+  ['middle-2', 'Home page, after the features', '970 × 250 or 728 × 90', '300 × 250'],
+  ['middle-3', 'Home page, before the questions', '970 × 250 or 728 × 90', '300 × 250'],
+  ['article-middle', 'Inside a guide, after its steps', '728 × 90', '300 × 250'],
+  ['article-side', 'Beside a guide, under the list of pages', '300 × 250', null],
+  ['article-end', 'After a guide, before its questions', '728 × 90', '300 × 250'],
+  ['page-end', 'End of the home, converter and guide pages', '970 × 250 or 728 × 90', '300 × 250'],
+  ['download-top', 'Download page, above the file. Use this or ViteNest’s own top place, not both', '728 × 90', '320 × 100'],
+  ['download-bottom', 'Download page, under the file', '728 × 90 or 300 × 250', '300 × 250'],
+  ['download-left', 'Download page, left of the file (wide screens)', '160 × 600', null],
+  ['download-right', 'Download page, right of the file (wide screens)', '160 × 600', null],
 ];
+/** Width that separates computers from phones and tablets, as ViteNest counts it. */
+export const DESKTOP_MIN = 1024;
 
 export class SettingError extends Error {}
 

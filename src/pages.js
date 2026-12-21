@@ -1,4 +1,4 @@
-import { html, shell, logo, out, post, status, analytics, num, date, size, ad, CONTACT, toolsLink, toolsBand } from './ui.js';
+import { html, shell, logo, out, post, status, analytics, num, date, size, ad, CONTACT, toolsLink, toolsBand, tile } from './ui.js';
 import { homeBody, faqList } from './home.js';
 import { panel } from './panel.js';
 import { FORMATS } from './drive.js';
@@ -9,16 +9,18 @@ export { size };
 
 const home_ = (req) => (req.isAdmin ? '/admin' : '/dashboard');
 const menuLinks = html`<a href="/#how">How it works</a><a href="/#analytics">Analytics</a><a href="/guides">Converters and guides</a><a href="/#questions">Questions</a>${toolsLink('More tools')}`;
+const avatar = (req) => html`<span class="avatar" aria-hidden="true">${req.user.email.slice(0, 1).toUpperCase()}</span>`;
+const userLinks = (req) => html`${req.isAdmin ? html`<a href="/admin">Admin panel</a>` : ''}<a href="/dashboard">My links and analytics</a><a href="/dashboard/account">Account settings</a>${post('/logout', 'Log out', { cls: 'link out' })}`;
 const header = (req) => html`<header class="top"><div class="wrap">
 <a class="brand" href="/">${logo}<span>GDirect</span></a>
 <nav class="sections" aria-label="Sections">${menuLinks}</nav>
 <nav class="account" aria-label="Account">${req.user
-    ? html`<a class="btn primary" href="${home_(req)}">Open panel</a>`
+    ? html`<details class="profile"><summary aria-label="Your account">${avatar(req)}</summary><div class="profile-panel"><p class="who">${avatar(req)}<span><b>Signed in</b><small>${req.user.email}</small></span></p>${userLinks(req)}</div></details>`
     : html`<a href="/login">Log in</a><a class="btn primary" href="/signup">Sign up</a>`}</nav>
 <details class="menu"><summary aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16"/><path class="i-close" d="M6 6l12 12M18 6 6 18"/></svg></summary>
 <div class="menu-panel"><nav aria-label="Menu">${menuLinks}</nav>
-<div class="menu-account">${req.user
-    ? html`<a class="btn primary" href="${home_(req)}">Open panel</a>`
+<div class="menu-account${req.user ? ' signed-in' : ''}">${req.user
+    ? html`<p class="who">${avatar(req)}<span><b>Signed in</b><small>${req.user.email}</small></span></p>${userLinks(req)}`
     : html`<a class="btn outline" href="/login">Log in</a><a class="btn primary" href="/signup">Sign up free</a>`}</div></div></details>
 </div></header>`;
 
@@ -45,31 +47,45 @@ const delays = (selected = 5) => [...new Set([3, 5, 10, 20, 30, 60, selected])].
   .map((s) => html`<option value="${s}"${s === selected ? html` selected` : ''}>${s} seconds</option>`);
 
 const formatOptions = html`${Object.entries(FORMATS).map(([kind, formats]) => Object.entries(formats).map(([value, label]) => html`<option value="${value}" data-kind="${kind}">${label}</option>`))}`;
-const toolForm = (redirect = false) => html`<form class="tool" id="generator" novalidate>
+export const BULK_MAX = 20;
+const toolForm = (redirect = false, bulk = false, user = false) => html`<form class="tool" id="generator" data-mode="${bulk ? 'bulk' : 'one'}" data-user="${user ? '1' : '0'}" novalidate>
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<label for="url">Google Drive share link</label>
-<div class="row"><input id="url" name="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your link here" required>
-<button class="btn primary">Convert link</button></div>
+<div class="modes" role="group" aria-label="How many links"><button type="button" data-mode="one" aria-pressed="${bulk ? 'false' : 'true'}">One link</button><button type="button" data-mode="bulk" aria-pressed="${bulk ? 'true' : 'false'}">Bulk links</button></div>
+<div class="one-only"><label for="url">Google Drive share link</label>
+<div class="row"><div class="field"><input id="url" name="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your link here" required>
+<button type="button" class="field-btn" id="paste" hidden>Paste</button><button type="button" class="field-btn clear" id="clear" aria-label="Clear the link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+<button class="btn primary">Convert link</button></div></div>
+<div class="bulk-only"><label for="urls">Google Drive share links, one per line (up to ${BULK_MAX})</label>
+<textarea id="urls" name="urls" rows="5" spellcheck="false" autocomplete="off" placeholder="https://drive.google.com/file/d/…\nhttps://drive.google.com/file/d/…"></textarea>
+<div class="bulk-bar"><span id="bulk-count" aria-live="polite">No links yet</span><button class="btn primary" id="bulk-go">Convert all</button></div></div>
 <div class="redirect-fields" id="format-field" hidden><div><label for="format">Download as</label><select id="format" name="format">${formatOptions}</select></div></div>
+<label class="check"><input type="checkbox" id="track"${user ? html` checked` : ''}><span>Track opens and downloads <small class="tag">${user ? 'Saved to your dashboard' : 'Free account'}</small></span></label>
+<p class="track-note" id="track-note" hidden>Tracking needs a free account, so your links and their numbers are kept private to you. <a href="/login">Log in</a> or <a href="/signup">sign up free</a>. Converting stays free without an account.</p>
 <label class="check"><input type="checkbox" id="use-redirect"${redirect ? html` checked` : ''}><span>Send people to a page after the download starts</span></label>
 <div class="redirect-fields" id="redirect-fields" hidden>
 <div><label for="redirect_url">Page to open</label><input id="redirect_url" name="redirect_url" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com/thanks"></div>
 <div><label for="redirect_delay">Open it after</label><select id="redirect_delay" name="redirect_delay">${delays()}</select></div>
 </div>
 <p class="error" id="error" role="alert" hidden></p>
-<div class="result" id="result" aria-live="polite" hidden>
+<div class="result-wrap" id="result" hidden>${ad('result-top')}<div class="result" aria-live="polite">
 <p class="file"><b id="r-name"></b> <span id="r-size"></span></p>
 <div class="row"><input id="r-url" type="text" readonly aria-label="Your direct link"><button type="button" class="btn primary" data-copy="#r-url">Copy link</button><a class="btn outline" id="r-test" target="_blank" rel="noopener">Test it</a></div>
-<p class="warning" id="r-warning" hidden></p><p id="r-manage" hidden><a href="/dashboard">See its analytics</a></p>
-</div></form>`;
-const generator = toolForm();
+<p class="warning" id="r-warning" hidden></p><p id="r-manage" hidden><a href="/dashboard">See its opens and downloads</a></p>
+<button type="button" class="again" data-again>Convert another link</button>
+</div>${ad('result-bottom')}</div>
+<div class="result-wrap" id="bulk-result" hidden>${ad('bulk-top')}<div class="result bulk" aria-live="polite">
+<div class="bar"><p class="file"><b id="b-summary"></b></p><button type="button" class="btn primary" id="b-copy" disabled>Copy all links</button></div>
+<ol class="bulk-list" id="b-list"></ol>
+<button type="button" class="again" data-again>Convert more links</button>
+</div>${ad('bulk-bottom')}</div></form>`;
+const generator = (req) => toolForm(false, false, Boolean(req.user));
 
 const policyNote = html`<p class="fine">Pirated content is not allowed. We record every link and remove the ones that break our <a href="/terms">terms</a>.</p>`;
 
 export const home = (req) => page(req, {
   title: 'Google Drive Direct Download Link Generator | GDirect',
   description: 'Convert a Google Drive share link into a direct download link that skips the preview and virus scan page. Free, no login required. Add a redirect or analytics.',
-  cls: 'home', schema: homeSchema(req.base), body: homeBody(req, generator, policyNote),
+  cls: 'home', schema: homeSchema(req.base), body: homeBody(req, generator(req), policyNote),
 });
 
 // ---------- Converters and guides ----------
@@ -86,7 +102,7 @@ export const guide = (req, g) => {
     title: g.title, description: g.description, schema: guideSchema(req.base, g),
     body: html`${ad('top-banner', 'wrap')}<div class="converter"><div class="converter-grid">${ad('tool-left', 'rail')}<div class="converter-main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">GDirect</a><span>/</span><a href="/guides">Converters and guides</a></nav>
-<h1>${g.h1}</h1><p class="lead">${g.lead}</p>${toolForm(g.redirect)}
+<h1>${g.h1}</h1><p class="lead">${g.lead}</p>${toolForm(g.redirect, g.bulk, Boolean(req.user))}
 <p class="nologin"><span><strong>No login required.</strong> Analytics needs a free account.</span></p>${policyNote}</div>${ad('tool-right', 'rail')}</div></div>
 ${ad('below-tool', 'wrap')}
 <div class="wrap reading"><article><h2>How to do it</h2><ol class="how">${g.steps.map((s) => html`<li>${s}</li>`)}</ol>${ad('article-middle')}
@@ -174,14 +190,17 @@ ${signup && html`<p class="fine">By signing up you accept our <a href="/terms">t
 };
 
 const DONE = {
-  password: ['ok', 'Password changed.'], wrong: ['error', 'Your current password was not right.'],
+  password: ['ok', 'Password changed.'], email: ['ok', 'Email changed. Use it the next time you log in.'],
+  taken: ['error', 'That email already has an account.'], bad: ['error', 'Enter a valid email address.'], wrong: ['error', 'Your current password was not right.'],
   short: ['error', 'Use a new password of at least 8 characters.'], slow: ['error', 'Too many attempts. Please wait 15 minutes.'],
 };
 
 export const dashboard = (req, links, stats) => panel(req, {
   title: 'My links', current: 'links',
-  body: html`<h1>My links</h1>${generator}${policyNote}
-${links.length ? html`${analytics(stats, '/dashboard', 'All my links')}<div class="scroll"><table class="links"><thead><tr><th>File</th><th>Status</th><th class="n">Opened</th><th class="n">Started</th><th class="n">Failed</th><th>Created</th></tr></thead><tbody>
+  body: html`<h1>My links</h1>
+<div class="tiles">${tile('Links made', links.length)}${tile('Opened, last 30 days', stats.total.opened)}${tile('Downloads started', stats.total.started, 'blue')}${tile('Failed', stats.total.failed, 'red')}</div>
+<section class="panel convert-here"><h2>Convert a link</h2>${generator(req)}</section>
+${links.length ? html`<h2 class="list-title">Your links <small>Open one for its chart, devices and sources</small></h2><div class="scroll"><table class="links"><thead><tr><th>File</th><th>Status</th><th class="n">Opened</th><th class="n">Started</th><th class="n">Failed</th><th>Created</th></tr></thead><tbody>
 ${links.map((l) => html`<tr><td><a class="name" href="/dashboard/${l.code}">${fileTitle(l)}</a><small>/d/${l.code}${l.redirect_url && html`, then ${new URL(l.redirect_url).host}`}</small></td>
 <td>${status(l.status)}</td><td class="n">${num(l.opened)}</td><td class="n">${num(l.started)}</td><td class="n">${num(l.failed)}</td><td class="nowrap">${date(l.created_at)}</td></tr>`)}
 </tbody></table></div>` : html`<p class="empty panel">No links yet. Paste a Google Drive link above, and its opens and downloads will show up here.</p>`}`,
@@ -191,9 +210,13 @@ export const profile = (req, done) => {
   const note = Object.hasOwn(DONE, String(done)) && DONE[done];
   return panel(req, {
     title: 'Account', current: 'account',
-    body: html`<h1>Account</h1><section class="panel"><h2>${req.user.email}</h2>
-${req.isAdmin ? html`<p class="muted">You are the admin. Your username and password are set in the container’s environment (<code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code>).</p>` : html`<p class="muted">Change your password here.</p>
-<form method="post" action="/dashboard/password" class="inline">${note && html`<p class="${note[0]}" role="status">${note[1]}</p>`}
+    body: html`<h1>Account</h1>${note && html`<p class="${note[0]} banner" role="status">${note[1]}</p>`}<section class="panel"><h2>${req.user.email}</h2>
+${req.isAdmin ? html`<p class="muted">You are the admin. Your username and password are set in the container’s environment (<code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code>).</p>` : html`<p class="muted">Your email is also your username for logging in.</p>
+<form method="post" action="/dashboard/email" class="inline"><h3>Change email</h3>
+<div><label for="email">New email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div><label for="email-pass">Current password</label><input id="email-pass" name="current" type="password" autocomplete="current-password" required></div>
+<button class="btn outline">Change email</button></form>
+<form method="post" action="/dashboard/password" class="inline"><h3>Change password</h3>
 <div><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required></div>
 <div><label for="next">New password</label><input id="next" name="next" type="password" autocomplete="new-password" minlength="8" required></div>
 <button class="btn outline">Change password</button></form>`}</section>`,

@@ -94,6 +94,6 @@ ${generator}
 <p class="nologin">${tick}<span><strong>No login required.</strong> You only log in for extras like analytics.</span></p>
 ${policyNote}
 <nav class="chips" aria-label="Converters"><span>Convert something</span>${GUIDES.filter((g) => g.group === 'convert').map((g) => html`<a href="/${g.slug}">${g.chip}</a>`)}</nav>
-<section id="recent" class="recent" hidden><div class="bar"><h2>Made on this device</h2><button type="button" class="link" id="clear-recent">Clear list</button></div><ul></ul></section>
+<section id="recent" class="recent" hidden><div class="bar"><h2>Made in this browser <small>Only you can see this list</small></h2><button type="button" class="link" id="clear-recent">Clear list</button></div><ul></ul></section>
 </div>${scene}</section>
 ${ad('below-tool', 'wrap')}${compare}${ad('middle-1', 'wrap')}${steps}${ad('middle-4', 'wrap')}${features}${toolsBand}${ad('middle-2', 'wrap')}${insights(req)}${ad('middle-3', 'wrap')}${questions}${ad('page-end', 'wrap')}${closing}`;

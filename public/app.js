@@ -59,26 +59,74 @@ document.addEventListener('keydown', (event) => {
 });
 menu?.addEventListener('toggle', () => menu.querySelector('summary').setAttribute('aria-label', menu.open ? 'Close menu' : 'Open menu'));
 
+// ---------- Ads: keep the host for this screen size ----------
+
+// ViteNest counts 1024 px and wider as a computer. Removing the other host before its script fills places
+// (it waits for DOMContentLoaded, which comes after this deferred script) means only one ad loads.
+document.querySelectorAll(innerWidth >= 1024 ? '.for-mobile' : '.for-pc').forEach((host) => host.remove());
+
 // ---------- Generator ----------
 
 const form = $('#generator');
 if (form) {
   const toggle = $('#use-redirect');
+  // Tracking keeps the link in the person's dashboard, so it needs an account.
+  const track = $('#track');
+  const signedIn = form.dataset.user === '1';
+  track.addEventListener('change', () => {
+    if (signedIn) return;
+    track.checked = false;
+    $('#track-note').hidden = false;
+  });
+  const tracked = () => (signedIn ? track.checked : undefined);
   const sync = () => { $('#redirect-fields').hidden = !toggle.checked; };
   toggle.addEventListener('change', () => { sync(); if (toggle.checked) $('#redirect_url').focus(); });
   sync(); // browsers restore the checkbox on reload
 
   // Google Docs, Sheets and Slides links can be exported in several formats.
   const options = [...form.format.options];
+  const bulkMode = () => form.dataset.mode === 'bulk';
   const showFormats = () => {
-    const kind = form.url.value.match(/docs\.google\.com\/(document|spreadsheets|presentation)\//)?.[1];
+    const text = bulkMode() ? form.urls.value : form.url.value;
+    const kind = text.match(/docs\.google\.com\/(document|spreadsheets|presentation)\//)?.[1];
     $('#format-field').hidden = !kind;
     const chosen = form.format.value;
     form.format.replaceChildren(...options.filter((o) => o.dataset.kind === kind));
     if ([...form.format.options].some((o) => o.value === chosen)) form.format.value = chosen;
   };
   form.url.addEventListener('input', showFormats);
+  form.urls.addEventListener('input', showFormats);
   showFormats();
+
+  // Paste and Clear share the right end of the box: Paste while it is empty, Clear once it has text.
+  const paste = $('#paste');
+  const clear = $('#clear');
+  const canPaste = Boolean(navigator.clipboard?.readText);
+  const syncField = () => {
+    const filled = form.url.value.length > 0;
+    clear.hidden = !filled;
+    paste.hidden = filled || !canPaste;
+  };
+  form.url.addEventListener('input', syncField);
+  syncField();
+  const reset = () => { $('#result').hidden = true; showError(''); };
+  clear.addEventListener('click', () => {
+    form.url.value = '';
+    showFormats(); syncField(); reset();
+    form.url.focus();
+  });
+  paste.addEventListener('click', async () => {
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (!text) { showError('Your clipboard is empty. Copy the link in Google Drive first.'); return; }
+      form.url.value = text;
+      showFormats(); syncField(); reset();
+      form.requestSubmit();
+    } catch {
+      showError('Your browser blocked pasting. Press Ctrl+V, or tap and hold in the box and choose Paste.');
+      form.url.focus();
+    }
+  });
 
   const showError = (text) => { $('#error').textContent = text; $('#error').hidden = !text; };
 
@@ -90,9 +138,102 @@ if (form) {
     return data;
   });
 
+  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  const scrollToMiddle = (box) => {
+    const top = box.getBoundingClientRect().top + scrollY - (innerHeight - Math.min(box.offsetHeight, innerHeight - 120)) / 2;
+    scrollTo({ top: Math.max(0, top), behavior: smooth() });
+  };
+
+  // ---- One link or many ----
+  const modeButtons = [...form.querySelectorAll('.modes button')];
+  const setMode = (mode) => {
+    form.dataset.mode = mode;
+    modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    $('#result').hidden = true; $('#bulk-result').hidden = true; showError('');
+    showFormats();
+  };
+  modeButtons.forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.mode); (bulkMode() ? form.urls : form.url).focus(); }));
+
+  const MAX = 20;
+  const listLinks = () => [...new Set(form.urls.value.split(/[\r\n]+/).map((s) => s.trim()).filter(Boolean))];
+  const countLinks = () => {
+    const n = listLinks().length;
+    $('#bulk-count').textContent = n ? `${n} link${n === 1 ? '' : 's'}${n > MAX ? `, only the first ${MAX} will be converted` : ''}` : 'No links yet';
+  };
+  form.urls.addEventListener('input', countLinks);
+  countLinks();
+
+  // ---- Convert another: back to an empty box ----
+  form.querySelectorAll('[data-again]').forEach((button) => button.addEventListener('click', () => {
+    form.url.value = ''; form.urls.value = '';
+    $('#result').hidden = true; $('#bulk-result').hidden = true; showError('');
+    showFormats(); syncField(); countLinks();
+    const field = bulkMode() ? form.urls : form.url;
+    const top = form.getBoundingClientRect().top + scrollY - 110;
+    scrollTo({ top: Math.max(0, top), behavior: smooth() });
+    field.focus({ preventScroll: true });
+  }));
+
+  // ---- Bulk ----
+  const bulkRow = () => {
+    const item = document.createElement('li');
+    item.innerHTML = '<div class="b-head"><b class="b-name">Checking…</b><span class="b-size"></span></div><div class="b-body"></div>';
+    return item;
+  };
+  async function runBulk() {
+    const links = listLinks().slice(0, MAX);
+    if (!links.length) { showError('Paste at least one Google Drive link, one per line.'); form.urls.focus(); return; }
+    const go = $('#bulk-go');
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = 'Converting…'; form.classList.add('busy');
+    const list = $('#b-list'); const copyAll = $('#b-copy'); const made = [];
+    list.replaceChildren(...links.map(() => bulkRow()));
+    $('#b-summary').textContent = `Converting ${links.length} link${links.length === 1 ? '' : 's'}…`;
+    copyAll.disabled = true;
+    $('#bulk-result').hidden = false;
+    scrollToMiddle($('.result.bulk', form));
+    let next = 0; let failed = 0;
+    const one = async () => {
+      while (next < links.length) {
+        const i = next++; const item = list.children[i];
+        try {
+          const data = await createLink({ url: links[i], format: form.format.value, redirect_url: toggle.checked ? form.redirect_url.value : '', redirect_delay: form.redirect_delay.value, track: tracked() });
+          made[i] = data.url;
+          $('.b-name', item).textContent = data.name; $('.b-size', item).textContent = data.size ?? '';
+          const input = document.createElement('input'); input.readOnly = true; input.value = data.url; input.id = `b-url-${i}`; input.setAttribute('aria-label', `Direct link for ${data.name}`);
+          const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn outline'; copy.dataset.copy = `#b-url-${i}`; copy.textContent = 'Copy';
+          const row = document.createElement('div'); row.className = 'row'; row.append(input, copy);
+          $('.b-body', item).replaceChildren(row);
+          if (!data.manage) saveRecent([{ name: data.name, url: data.url }, ...readRecent()].slice(0, 8));
+        } catch (error) {
+          failed++; item.classList.add('failed');
+          $('.b-name', item).textContent = links[i];
+          $('.b-body', item).textContent = error.shown ? error.message : 'We could not reach the server. Try again.';
+          if (/a lot of links/.test(error.message)) next = links.length;
+        }
+      }
+    };
+    await Promise.all([one(), one(), one()]);
+    const ok = made.filter(Boolean).length;
+    $('#b-summary').textContent = `${ok} of ${links.length} link${links.length === 1 ? '' : 's'} converted${failed ? `, ${failed} could not be` : ''}`;
+    copyAll.disabled = !ok;
+    copyAll.onclick = async () => {
+      const text = made.filter(Boolean).join('\n');
+      try { await navigator.clipboard.writeText(text); copyAll.textContent = 'Copied'; } catch { copyAll.textContent = 'Copy failed'; }
+      setTimeout(() => { copyAll.textContent = 'Copy all links'; }, 1800);
+    };
+    showRecent();
+    go.disabled = false; go.textContent = 'Convert all'; form.classList.remove('busy');
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     showFormats();
+    if (bulkMode()) {
+      showError('');
+      if (toggle.checked && !form.redirect_url.value.trim()) { showError('Enter the page to open after the download, or untick the redirect option.'); form.redirect_url.focus(); return; }
+      return runBulk();
+    }
     const button = $('.row .btn.primary', form);
     if (button.disabled) return;
     showError('');
@@ -111,6 +252,7 @@ if (form) {
         format: form.format.value,
         redirect_url: toggle.checked ? form.redirect_url.value : '',
         redirect_delay: form.redirect_delay.value,
+        track: tracked(),
       });
       $('#r-name').textContent = data.name;
       $('#r-size').textContent = data.size ?? '';
@@ -121,6 +263,8 @@ if (form) {
       $('#r-manage').hidden = !data.manage;
       if (data.manage) $('#r-manage a').href = data.manage;
       $('#result').hidden = false;
+      // Bring the new link into view.
+      scrollToMiddle($('.result', form));
       if (!data.manage) {
         saveRecent([{ name: data.name, url: data.url }, ...readRecent()].slice(0, 8));
         showRecent();

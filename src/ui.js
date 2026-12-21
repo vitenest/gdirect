@@ -37,15 +37,21 @@ export const out = (href, label, cls) => html`<a href="${href}" target="_blank" 
 
 export const logo = html`<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 2h10a18 18 0 0 1 0 36H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#1a73e8"/><path d="M15.500 8h7v10H29L19 29.500 9 18h6.500z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M38 20a18 18 0 0 1-18 18v-4a14 14 0 0 0 14-14z" fill="#fbbc04"/></svg>`;
 
-const adSizes = new Map(AD_PLACES.map(([key, , sizes]) => [key, sizes]));
+const places = new Map(AD_PLACES.map(([key, , pc, mobile]) => [key, { pc, mobile }]));
 const arrow = html`<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /** A link to the ViteNest tools page, opened in a new tab. */
 export const toolsLink = (label, cls) => out(TOOLS, html`${label}${arrow}`, cls);
 export const toolsBand = html`<section class="wrap tools-band" aria-labelledby="more-tools"><div><h2 id="more-tools">More free tools from ViteNest</h2>
 <p>GDirect is part of the ViteNest ecosystem. Explore more practical online tools for everyday digital work.</p></div>${toolsLink('Explore all ViteNest tools', 'btn white')}</section>`;
 
-/** A spot an ad manager can fill. It takes no room until it holds an ad, unless tags.showPlaces is on. */
-export const ad = (key, cls = '') => html`<div class="ad ${cls}" id="ad-${key}"><div data-vitenest-slot="${key}" data-size="${adSizes.get(key)}"></div></div>`;
+/**
+ * A spot an ad manager can fill. It takes no room until it holds an ad, unless tags.showPlaces is on.
+ * It holds a host for computers and one for phones and tablets; public/app.js keeps only the one for the screen.
+ */
+export const ad = (key, cls = '') => {
+  const { pc, mobile } = places.get(key);
+  return html`<div class="ad ${cls}" id="ad-${key}"><div class="for-pc" data-vitenest-slot="${key}" data-size="${pc}"></div>${mobile && html`<div class="for-mobile" data-vitenest-slot="${key}-mobile" data-size="${mobile}"></div>`}</div>`;
+};
 
 /** HTML an admin typed in. Never pass visitor input here. */
 const trusted = (code) => new Safe(code);

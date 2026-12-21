@@ -308,3 +308,49 @@ test('public pages link to the ViteNest tools in a new tab', async () => {
     assert.ok(links.length >= (path === '/terms' ? 3 : 4), `${path}: ${links.length}`);
   }
 });
+
+test('ad places have a phone and tablet key, and the converter has Paste and Clear', async () => {
+  const { text } = await client('6.0.1.0')('/');
+  for (const [key, , , mobile] of AD_PLACES.filter(([key]) => text.includes(`id="ad-${key}"`))) {
+    assert.ok(text.includes(`class="for-pc" data-vitenest-slot="${key}"`), key);
+    assert.equal(text.includes(`data-vitenest-slot="${key}-mobile"`), Boolean(mobile), key);
+  }
+  assert.ok(text.includes('id="paste"') && text.includes('id="clear"') && text.includes('id="ad-result-top"') && text.includes('id="ad-result-bottom"'));
+  assert.ok((await (await adminClient())('/admin/settings')).text.includes('below-tool-mobile'));
+});
+
+test('bulk page, Convert another and private caching', async () => {
+  const guest = client('6.0.1.1');
+  const page = await guest('/google-drive-bulk-link-converter');
+  assert.equal(page.status, 200);
+  assert.ok(page.text.includes('data-mode="bulk"') && page.text.includes('id="urls"') && page.text.includes('data-again'));
+  assert.ok(page.text.includes('id="ad-bulk-top"') && page.text.includes('id="ad-bulk-bottom"'));
+  const res = await fetch(`${base}/`);
+  assert.equal(res.headers.get('cache-control'), 'private, no-cache');
+  const made = await fetch(`${base}/api/links`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '6.0.1.1' }, body: JSON.stringify({ url: `https://drive.google.com/file/d/${id(30)}/view` }) });
+  assert.equal(made.headers.get('cache-control'), 'no-store');
+  // Another visitor's page never contains the link.
+  const code = new URL((await made.json()).url).pathname;
+  assert.ok(!(await client('6.0.1.2')('/')).text.includes(code));
+});
+
+test('profile menu, tracking choice and email change', async () => {
+  const dee = client('6.0.2.1');
+  await dee('/signup', { body: { email: 'dee@example.com', password: 'long-enough-4' } });
+  const home = await dee('/');
+  assert.ok(home.text.includes('class="profile"') && home.text.includes('dee@example.com') && !home.text.includes('href="/signup">Sign up<'));
+  assert.ok(home.text.includes('id="track" checked'));
+  assert.ok(!(await client('6.0.2.9')('/')).text.includes('id="track" checked'));
+
+  const kept = JSON.parse((await dee('/api/links', { json: { url: `https://drive.google.com/file/d/${id(31)}/view` } })).text);
+  const loose = JSON.parse((await dee('/api/links', { json: { url: `https://drive.google.com/file/d/${id(32)}/view`, track: false } })).text);
+  assert.ok(kept.manage && !loose.manage);
+  const dash = await dee('/dashboard');
+  assert.ok(dash.text.includes(new URL(kept.url).pathname.slice(3)) && !dash.text.includes(new URL(loose.url).pathname.slice(3)));
+
+  assert.equal((await dee('/dashboard/email', { body: { email: 'dee2@example.com', current: 'nope-nope' } })).location, '/dashboard/account?done=wrong');
+  assert.equal((await dee('/dashboard/email', { body: { email: 'ana@example.com', current: 'long-enough-4' } })).location, '/dashboard/account?done=taken');
+  assert.equal((await dee('/dashboard/email', { body: { email: 'dee2@example.com', current: 'long-enough-4' } })).location, '/dashboard/account?done=email');
+  const again = client('6.0.2.2');
+  assert.equal((await again('/login', { body: { email: 'dee2@example.com', password: 'long-enough-4' } })).status, 303);
+});

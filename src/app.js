@@ -48,6 +48,8 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
   app.use((req, res, next) => {
     req.base = baseUrl || `${req.protocol}://${req.host}`;
     res.set({
+      // Pages can show who is logged in and the links they made, so shared caches must never keep them.
+      'Cache-Control': 'private, no-cache',
       'Content-Security-Policy': STRICT,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -101,6 +103,9 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
   const cleanDelay = (value) => Math.min(60, Math.max(3, Math.round(Number(value)) || 5));
 
   app.post('/api/links', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    // Logged-in people can choose not to keep a link in their dashboard.
+    const owner = req.body.track === false ? null : req.user?.id ?? null;
     try {
       if (!allow(`create:${req.user?.id ?? req.clientIp}`, req.user ? 200 : 40, 60 * MIN)) {
         return res.status(429).json({ error: 'You have made a lot of links in the last hour. Please wait a while.' });
@@ -124,7 +129,7 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
       db.run(`INSERT INTO links (code, kind, file_id, resource_key, file_name, file_size, redirect_url, redirect_delay, user_id, creator_ip, creator_ua, created_at, format)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       code, row.kind, row.file_id, row.resource_key, check.name ?? null, check.size ?? null, redirect,
-      cleanDelay(req.body.redirect_delay), req.user?.id ?? null, req.clientIp, (req.get('user-agent') ?? '').slice(0, 300), Date.now(), row.format);
+      cleanDelay(req.body.redirect_delay), owner, req.clientIp, (req.get('user-agent') ?? '').slice(0, 300), Date.now(), row.format);
 
       const warnings = {
         quota: 'Google has paused downloads of this file because too many people fetched it recently. Your link will work once Google lifts that, usually within 24 hours.',
@@ -134,7 +139,7 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
         url: shortUrl(req, code),
         name: check.name ?? 'Google Drive file',
         size: pages.size(check.size),
-        manage: req.user ? `/dashboard/${code}` : null,
+        manage: owner ? `/dashboard/${code}` : null,
         warning: warnings[check.status] ?? null,
       });
     } catch (err) {
@@ -294,6 +299,18 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
     res.send(pages.dashboard(req, links, stats(db, ['user', req.user.id], days(req))));
   });
   app.get('/dashboard/account', (req, res) => res.send(pages.profile(req, req.query.done)));
+
+  app.post('/dashboard/email', async (req, res) => {
+    const done = (code) => res.redirect(303, `/dashboard/account?done=${code}`);
+    if (req.isAdmin) return res.redirect(303, '/dashboard/account');
+    if (!allow(`password:${req.user.id}`, 10, 15 * MIN)) return done('slow');
+    if (!(await checkPassword(String(req.body.current ?? ''), req.user.pass))) return done('wrong');
+    const email = cleanEmail(req.body.email);
+    if (!EMAIL.test(email) || email.length > 200) return done('bad');
+    if (auth.isAdminEmail(email) || db.get('SELECT 1 FROM users WHERE email = ? AND id != ?', email, req.user.id)) return done('taken');
+    db.run('UPDATE users SET email = ? WHERE id = ?', email, req.user.id);
+    done('email');
+  });
 
   app.post('/dashboard/password', async (req, res) => {
     const next = String(req.body.next ?? '');

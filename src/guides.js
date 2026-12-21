@@ -3,6 +3,29 @@
 
 export const GUIDES = [
   {
+    slug: 'google-drive-bulk-link-converter', group: 'convert', chip: 'Bulk links', name: 'Bulk link converter', bulk: true,
+    h1: 'Convert many Google Drive links at once',
+    title: 'Bulk Google Drive Direct Download Link Generator',
+    description: 'Paste up to 20 Google Drive share links and get a direct download link for each one. Copy them all at once. Free, no login required.',
+    lead: 'Paste up to 20 share links, one per line, and get a direct download link for every file.',
+    steps: ['Share each file in Google Drive as “Anyone with the link” and copy the links.', 'Paste them above, one per line, and press Convert all.', 'Copy one link at a time, or press Copy all links.'],
+    body: [
+      { h: 'When bulk converting helps' },
+      'Course materials, photo sets, sample packs and software releases often come as many separate files. Converting them one by one takes a long time. Paste the whole list instead and get every direct link in one go.',
+      'Each file is checked with Google first, so you see straight away which files are private, deleted or over their download limit.',
+      { h: 'How the list works' },
+      'Put one link per line. Duplicate links are converted once, and lines that are not Google Drive links are skipped with a note. The new links come back in the same order as your list.',
+      'The redirect and file type options above the list apply to every link in it.',
+      { h: 'Limits' },
+      'You can convert up to 20 links at a time. Without an account you can make 40 links an hour, and with a free account 200.',
+      'Every link is private to the person who made it. Other visitors never see your links, and the list of links made in your browser is stored only in that browser.',
+    ],
+    faqs: [
+      ['Can I convert a whole Drive folder?', 'Not directly. Open the folder, share each file, and paste the file links here. Or zip the folder and share the zip file.'],
+      ['Will other people see the links I convert?', 'No. Links are only shown to you. If you have an account, they also appear in your own dashboard, where only you can see them.'],
+    ],
+  },
+  {
     slug: 'google-drive-large-file-download', group: 'convert', chip: 'Large files', name: 'Large file converter',
     h1: 'Download large Google Drive files with a direct link',
     title: 'Google Drive Large File Download: Direct Link Converter',

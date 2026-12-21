@@ -95,10 +95,11 @@ export const settings = (req, s, note) => panel(req, {
 <div class="short"><label for="google_verify">Verification tag</label><input id="google_verify" name="google_verify" type="text" value="${s.googleVerify}" spellcheck="false"></div></section>
 <button class="btn primary">Save</button></form>
 <section class="panel"><h2>Ad places on this website</h2>
-<p class="muted">ViteNest finds its standard places (top, sidebar, in text, after content, footer) by itself. For the places below, press “Add your own place” in ViteNest and use the key or the CSS selector. Visitors never see a place without an ad.</p>
+<p class="muted">ViteNest finds its standard places (top, sidebar, in text, after content, footer) by itself. For the places below, press “Add your own place” in ViteNest and use the key. Visitors never see a place without an ad.</p>
 <p><a class="btn outline" href="/?places=1" target="_blank">See the places on the home page</a></p><p class="muted">Only you see the outlines. Add <code>?places=1</code> to the address of a guide or download page to see them there.</p>
-<div class="scroll"><table><thead><tr><th>Key</th><th>CSS selector</th><th>Where it shows</th><th>Good size</th><th>Device</th></tr></thead><tbody>
-${AD_PLACES.map(([key, where, sizes, device]) => html`<tr><td><code>${key}</code></td><td><code>#ad-${key}</code></td><td>${where}</td><td>${sizes}</td><td>${device}</td></tr>`)}
+<p class="muted">Each place has a key for computers and a key for phones and tablets, so you can give them different ads and sizes. Visitors only get the one that fits their screen.</p>
+<div class="scroll"><table><thead><tr><th>Where it shows</th><th>Computer key</th><th>Size</th><th>Phone and tablet key</th><th>Size</th></tr></thead><tbody>
+${AD_PLACES.map(([key, where, pc, mobile]) => html`<tr><td>${where}</td><td><code>${key}</code></td><td>${pc}</td><td>${mobile ? html`<code>${key}-mobile</code>` : html`<span class="muted">Computers only</span>`}</td><td>${mobile ?? ""}</td></tr>`)}
 </tbody></table></div>
 <p class="muted">For an ad fixed to the bottom of the screen, add a sticky bottom place in ViteNest. Ads and Tag Manager never load on the login page or in this panel, so outside scripts cannot see passwords.</p></section>`,
 });
