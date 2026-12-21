@@ -282,9 +282,12 @@ test('every page in the sitemap works and has its own title and valid schema', a
 
 test('every ad place in the settings list is on a page, at most once per page', async () => {
   const guest = client('6.0.0.7');
+  await (await adminClient())('/admin/settings', { body: { ads_on: '1', ad_code: '<script async src="https://vitenest.com/embed.js" data-site="vn_test"></script>', scroll_ads: '1', scroll_gap: '1.5', scroll_max: '8' } });
   const link = await make(guest, id(25), { redirect_url: 'https://example.com/thanks' });
   const pages = await Promise.all(['/', '/guides', '/google-docs-direct-download-link', link].map(async (path) => (await guest(path)).text));
-  for (const [key] of AD_PLACES) {
+  // The scroll place is added by the browser while people scroll; the page only carries its settings.
+  assert.ok(pages[0].includes('<template id="scroll-ads" data-gap="1.5" data-max="8">'));
+  for (const [key] of AD_PLACES.filter(([key]) => key !== 'scroll')) {
     const counts = pages.map((text) => text.split(`data-vitenest-slot="${key}"`).length - 1);
     assert.ok(Math.max(...counts) === 1, `${key}: ${counts}`);
   }

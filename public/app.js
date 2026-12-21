@@ -63,7 +63,46 @@ menu?.addEventListener('toggle', () => menu.querySelector('summary').setAttribut
 
 // ViteNest counts 1024 px and wider as a computer. Removing the other host before its script fills places
 // (it waits for DOMContentLoaded, which comes after this deferred script) means only one ad loads.
-document.querySelectorAll(innerWidth >= 1024 ? '.for-mobile' : '.for-pc').forEach((host) => host.remove());
+const isPc = innerWidth >= 1024;
+document.querySelectorAll(isPc ? '.for-mobile' : '.for-pc').forEach((host) => host.remove());
+
+// ---------- More ads while scrolling ----------
+// Adds a "scroll" ad place between paragraphs and sections just before people reach them,
+// keeping at least the chosen distance from every other ad. The ad script fills new places by itself.
+(() => {
+  const setup = $('#scroll-ads');
+  if (!setup || !('IntersectionObserver' in window)) return;
+  const gap = Number(setup.dataset.gap) || 1.5;
+  let left = Number(setup.dataset.max) || 8;
+  const spots = [...document.querySelectorAll('main > :not(.ad):not(:first-child), main article > :is(h2, p, ul, ol):not(:first-child), main .faq details:nth-of-type(3n+1):not(:first-of-type)')]
+    .filter((el) => !el.closest('.tool, .stage, .converter, .result-wrap'));
+  const top = (el) => el.getBoundingClientRect().top + scrollY;
+  // Ads we added count even before they load, when they still have no height.
+  const placed = [];
+  const farFromAds = (y) => placed.every((el) => Math.abs(top(el) - y) >= gap * innerHeight) && [...document.querySelectorAll('.ad')]
+    .filter((ad) => ad.offsetHeight > 0)
+    .every((ad) => Math.abs(top(ad) - y) >= gap * innerHeight && Math.abs(top(ad) + ad.offsetHeight - y) >= gap * innerHeight);
+  let count = 0;
+  const watch = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      watch.unobserve(target);
+      if (left <= 0 || !farFromAds(top(target))) continue;
+      const box = document.createElement('div');
+      box.className = `ad scroll-ad${target.parentElement.tagName === 'MAIN' ? ' wrap' : ''}`;
+      box.id = `ad-scroll-${++count}`;
+      const host = document.createElement('div');
+      host.dataset.vitenestSlot = isPc ? 'scroll' : 'scroll-mobile';
+      host.dataset.size = isPc ? '728 × 90 or 300 × 250' : '300 × 250';
+      box.append(host);
+      target.before(box);
+      placed.push(target);
+      left--;
+      if (left <= 0) watch.disconnect();
+    }
+  }, { rootMargin: '0px 0px 700px 0px' });
+  spots.forEach((el) => watch.observe(el));
+})();
 
 // ---------- Generator ----------
 

@@ -41,7 +41,7 @@ const footer = html`<footer class="foot"><div class="wrap">
 // req.tags and req.base are set by the app. Tags are only there on pages that may load ads.
 const page = (req, options) => shell({
   ...options, tags: req.tags, canonical: options.noindex ? undefined : req.base + (req.path === '/' ? '/' : req.path.replace(/\/$/, '')),
-  body: html`${header(req)}<main>${options.body}</main>${footer}`,
+  body: html`${header(req)}<main>${options.body}</main>${footer}${req.tags?.adsOn && req.tags.scrollAds && options.body?.toString().includes('class="ad') ? html`<template id="scroll-ads" data-gap="${req.tags.scrollGap}" data-max="${req.tags.scrollMax}"></template>` : ''}`,
 });
 
 const delays = (selected = 5) => [...new Set([3, 5, 10, 20, 30, 60, selected])].sort((a, b) => a - b)

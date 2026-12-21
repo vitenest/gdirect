@@ -1,7 +1,7 @@
 import { html, out, post, status, analytics, num, date, dateTime, size } from './ui.js';
 import { panel } from './panel.js';
 import { downloadUrl } from './drive.js';
-import { AD_PLACES } from './settings.js';
+import { AD_PLACES, SCROLL_GAPS, SCROLL_MAX } from './settings.js';
 
 const FILTERS = { all: 'All', active: 'Active', disabled: 'Disabled', guest: 'Guest', members: 'Logged in', redirect: 'With redirect' };
 const name = (l) => l.file_name ?? 'Unnamed file';
@@ -89,6 +89,11 @@ export const settings = (req, s, note) => panel(req, {
 <section class="panel"><h2>ViteNest ads</h2><p class="muted">Paste the line from your ViteNest ad manager. It is added to the home, guide and download pages, and the ads you set in ViteNest appear there.</p>
 <label class="check"><input type="checkbox" name="ads_on" value="1"${s.adsOn ? html` checked` : ''}><span>Show ads on the website</span></label>
 <div><label for="ad_code">Ad code</label><textarea id="ad_code" name="ad_code" rows="3" spellcheck="false">${s.adCode}</textarea></div></section>
+<section class="panel"><h2>More ads while scrolling</h2><p class="muted">On long pages, such as the home page and the guides, a new ad place is added between paragraphs and sections just before people scroll to it. Fill it in ViteNest with the keys <code>scroll</code> for computers and <code>scroll-mobile</code> for phones and tablets. Every copy shows an ad from that place.</p>
+<label class="check"><input type="checkbox" name="scroll_ads" value="1"${s.scrollAds ? html` checked` : ''}><span>Add ads while people scroll</span></label>
+<div class="pair"><div><label for="scroll_gap">Space between ads</label><select id="scroll_gap" name="scroll_gap">${SCROLL_GAPS.map((g) => html`<option value="${g}"${g === s.scrollGap ? html` selected` : ''}>At least ${g} screen${g === '1' ? '' : 's'}</option>`)}</select></div>
+<div><label for="scroll_max">Most extra ads on one page</label><select id="scroll_max" name="scroll_max">${SCROLL_MAX.map((m) => html`<option value="${m}"${m === s.scrollMax ? html` selected` : ''}>${m}</option>`)}</select></div></div>
+<p class="muted">Too many ads push people away and can break ad network rules: Google AdSense wants more content than ads on every page. One and a half screens apart is a safe start.</p></section>
 <section class="panel"><h2>Google Tag Manager</h2><p class="muted">Leave it empty to turn Tag Manager off.</p>
 <div class="short"><label for="gtm_id">Container ID</label><input id="gtm_id" name="gtm_id" type="text" value="${s.gtmId}" placeholder="GTM-ABC1234" spellcheck="false"></div></section>
 <section class="panel"><h2>Google Search Console</h2><p class="muted">Choose the “HTML tag” method in Search Console and paste the tag here to prove the site is yours.</p>

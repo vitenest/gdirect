@@ -1,7 +1,10 @@
 // Site settings the admin edits in the panel. Stored in the meta table.
 
 export const DEFAULT_AD_CODE = '<script async src="https://vitenest.com/embed.js" data-site="vn_fbbe87f4de75f4a8411e3af6"></script>';
-const DEFAULTS = { ads_on: '1', ad_code: DEFAULT_AD_CODE, gtm_id: '', google_verify: '' };
+const DEFAULTS = { ads_on: '1', ad_code: DEFAULT_AD_CODE, gtm_id: '', google_verify: '', scroll_ads: '1', scroll_gap: '1.5', scroll_max: '8' };
+/** Choices for ads added while people scroll: space between ads in screen heights, and most per page. */
+export const SCROLL_GAPS = ['1', '1.5', '2', '3'];
+export const SCROLL_MAX = ['3', '5', '8', '12', '20'];
 
 /**
  * Places in our pages that an ad manager can fill by key, or by the CSS selector #ad-KEY.
@@ -26,6 +29,7 @@ export const AD_PLACES = [
   ['article-side', 'Beside a guide, under the list of pages', '300 × 250', null],
   ['article-end', 'After a guide, before its questions', '728 × 90', '300 × 250'],
   ['page-end', 'End of the home, converter and guide pages', '970 × 250 or 728 × 90', '300 × 250'],
+  ['scroll', 'Added again and again while people scroll down long pages, between paragraphs and sections. Turn it on and set the spacing above', '728 × 90 or 300 × 250', '300 × 250'],
   ['download-top', 'Download page, above the file. Use this or ViteNest’s own top place, not both', '728 × 90', '320 × 100'],
   ['download-bottom', 'Download page, under the file', '728 × 90 or 300 × 250', '300 × 250'],
   ['download-left', 'Download page, left of the file (wide screens)', '160 × 600', null],
@@ -40,7 +44,10 @@ export function createSettings(db) {
   const get = (key) => db.get('SELECT value FROM meta WHERE key = ?', `setting:${key}`)?.value ?? DEFAULTS[key];
   const set = (key, value) => db.run('INSERT INTO meta VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', `setting:${key}`, value);
   return {
-    read: () => ({ adsOn: get('ads_on') === '1', adCode: get('ad_code'), gtmId: get('gtm_id'), googleVerify: get('google_verify') }),
+    read: () => ({
+      adsOn: get('ads_on') === '1', adCode: get('ad_code'), gtmId: get('gtm_id'), googleVerify: get('google_verify'),
+      scrollAds: get('scroll_ads') === '1', scrollGap: get('scroll_gap'), scrollMax: get('scroll_max'),
+    }),
     save(form) {
       const adCode = String(form.ad_code ?? '').trim();
       const gtmId = String(form.gtm_id ?? '').trim().toUpperCase();
@@ -51,6 +58,9 @@ export function createSettings(db) {
       if (gtmId && !/^GTM-[A-Z0-9]{4,12}$/.test(gtmId)) throw new SettingError('The Tag Manager ID looks like GTM-ABC1234.');
       if (googleVerify && !/^[\w-]{10,100}$/.test(googleVerify)) throw new SettingError('The Search Console code is not right. Paste the whole HTML tag from Google.');
       set('ads_on', form.ads_on ? '1' : '0');
+      set('scroll_ads', form.scroll_ads ? '1' : '0');
+      if (SCROLL_GAPS.includes(String(form.scroll_gap))) set('scroll_gap', String(form.scroll_gap));
+      if (SCROLL_MAX.includes(String(form.scroll_max))) set('scroll_max', String(form.scroll_max));
       set('ad_code', adCode);
       set('gtm_id', gtmId);
       set('google_verify', googleVerify);
