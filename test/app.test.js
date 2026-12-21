@@ -283,17 +283,21 @@ test('every page in the sitemap works and has its own title and valid schema', a
   for (const path of ['/robots.txt', '/llms.txt', '/favicon.ico', '/site.webmanifest', '/assets/og.png']) assert.equal((await guest(path)).status, 200, path);
 });
 
-test('every ad place in the settings list is on a page, at most once per page', async () => {
+test('every ad place with a ViteNest name is on a page once, and the ad list loads early', async () => {
   const guest = client('6.0.0.7');
   await (await adminClient())('/admin/settings', { body: { ads_on: '1', ad_code: '<script async src="https://vitenest.com/embed.js" data-site="vn_test"></script>', scroll_ads: '1', scroll_gap: '1.5', scroll_max: '8' } });
   const link = await make(guest, id(25), { redirect_url: 'https://example.com/thanks' });
   const pages = await Promise.all(['/', '/guides', '/google-docs-direct-download-link', link].map(async (path) => (await guest(path)).text));
   // The scroll place is added by the browser while people scroll; the page only carries its settings.
   assert.ok(pages[0].includes('<template id="scroll-ads" data-gap="1.5" data-max="8">'));
-  for (const [key] of AD_PLACES.filter(([key]) => key !== 'scroll')) {
-    const counts = pages.map((text) => text.split(`data-vitenest-slot="${key}"`).length - 1);
-    assert.ok(Math.max(...counts) === 1, `${key}: ${counts}`);
+  for (const [key, , place, pcOnly] of AD_PLACES.filter(([key]) => key !== 'scroll')) {
+    const counts = pages.map((text) => text.split(`id="ad-${key}"`).length - 1);
+    assert.equal(Math.max(...counts), place ? 1 : 0, `${key}: ${counts}`);
+    if (place) assert.ok(pages.some((text) => text.includes(`id="ad-${key}" data-place="${place}"${pcOnly ? ' data-pc' : ''}>`)), key);
   }
+  // The ad code is in the head, after a preload of the ad list.
+  const head = pages[0].slice(0, pages[0].indexOf('</head>'));
+  assert.ok(head.includes('<link rel="preload" href="https://vitenest.com/embed/vn_test" as="fetch" crossorigin="anonymous">') && head.includes('data-site="vn_test"'));
 });
 
 test('empty ad places are outlined on localhost and for the admin only', async () => {
@@ -315,14 +319,10 @@ test('public pages link to the ViteNest tools in a new tab', async () => {
   }
 });
 
-test('ad places have a phone and tablet key, and the converter has Paste and Clear', async () => {
+test('ad places use ViteNest names, and the converter has Paste and Clear', async () => {
   const { text } = await client('6.0.1.0')('/');
-  for (const [key, , , mobile] of AD_PLACES.filter(([key]) => text.includes(`id="ad-${key}"`))) {
-    assert.ok(text.includes(`class="for-pc" data-vitenest-slot="${key}"`), key);
-    assert.equal(text.includes(`data-vitenest-slot="${key}-mobile"`), Boolean(mobile), key);
-  }
   assert.ok(text.includes('id="paste"') && text.includes('id="clear"') && text.includes('id="ad-result-top"') && text.includes('id="ad-result-bottom"'));
-  assert.ok((await (await adminClient())('/admin/settings')).text.includes('below-tool-mobile'));
+  assert.ok((await (await adminClient())('/admin/settings')).text.includes('<code>sidebar</code>'));
 });
 
 test('bulk page, Convert another and private caching', async () => {

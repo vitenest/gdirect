@@ -150,7 +150,7 @@ summary { cursor: pointer; } .faq { display: grid; grid-template-columns: 1fr 1.
 .closing { position: relative; overflow: hidden; overflow: clip; width: calc(100% - 24px); margin: 144px auto 12px; padding: 112px 24px; text-align: center; color: #fff; background: var(--blue); border-radius: 40px; } .closing > :not(div) { position: relative; } .closing p { margin: 16px 0 32px; font-size: 1.25rem; } .closing .shapes { width: 300px; } .home .foot { margin-top: 0; width: calc(100% - 24px); margin-inline: auto; margin-bottom: 12px; border-radius: 40px; }
 
 /* Ads: invisible until an ad is inside */
-.ad { display: none; } .ad:has([data-vitenest-filled] > *) { display: block; }
+.ad:not(:has([data-vitenest-filled] > *)) { height: 0; margin: 0 !important; overflow: hidden; }
 .ad::before { content: "Advertisement"; display: block; margin-bottom: 6px; text-align: center; font-size: .6875rem; color: var(--muted); }
 .ad.wrap { margin-top: 56px; } .ad.wrap:first-child { margin-block: 4px 16px; } .reading .ad { margin-top: 32px; } .stage .ad::before { color: #fff; }
 .rail { width: 160px; } @media (max-width: 1023px) { .rail { display: none !important; } }
@@ -158,9 +158,9 @@ summary { cursor: pointer; } .faq { display: grid; grid-template-columns: 1fr 1.
 main:has(> .rail) { position: relative; } @media (max-width: 1219px) { main > .rail { display: none !important; } }
 @media (min-width: 1024px) { .stage:has(.rail [data-vitenest-filled] > *) .pitch { max-width: min(900px, 100% - 420px); } .stage:has(.rail [data-vitenest-filled] > *) .pitch h1 { margin-inline: 0; font-size: clamp(2.5rem, 4.6vw, 4.25rem); } }
 /* Outlines of the ad places, for the admin and on localhost */
-.show-places .ad { display: block; } .show-places .ad:not(:has([data-vitenest-filled] > *)) > div { display: grid; place-content: center; gap: 4px; min-height: 90px; padding: 10px; text-align: center; font-size: .8125rem; color: #5f4500; background: #fff8e1; border: 2px dashed #f0b400; border-radius: 12px; }
-.show-places .ad:not(:has([data-vitenest-filled] > *)) > div::before { content: "Ad place: " attr(data-vitenest-slot); font-weight: 600; } .show-places .ad:not(:has([data-vitenest-filled] > *)) > div::after { content: attr(data-size); }
-.show-places .ad.rail:not(:has([data-vitenest-filled] > *)) > div { min-height: 600px; } .show-places :is(#ad-article-side, #ad-download-bottom):not(:has([data-vitenest-filled] > *)) > div { max-width: 300px; min-height: 250px; margin-inline: auto; }
+.show-places .ad:not(:has([data-vitenest-filled] > *)) { height: auto; overflow: visible; } .show-places .ad:not(:has([data-vitenest-filled] > *)) > div { display: grid; place-content: center; gap: 4px; min-height: 90px; padding: 10px; text-align: center; font-size: .8125rem; color: #5f4500; background: #fff8e1; border: 2px dashed #f0b400; border-radius: 12px; }
+.show-places .ad:not(:has([data-vitenest-filled] > *)) > div::before { content: "Ad place: " attr(data-vitenest-slot); font-weight: 600; }
+.show-places .ad.rail:not(:has([data-vitenest-filled] > *)) > div { min-height: 600px; } 
 @media (min-width: 1024px) { .show-places .stage .pitch { max-width: min(900px, 100% - 420px); } .show-places .stage .pitch h1 { margin-inline: 0; font-size: clamp(2.5rem, 4.6vw, 4.25rem); } }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 26px; font-size: .9375rem; } .chips span { margin-right: 6px; font-weight: 600; } .chips a { padding: 9px 17px; border-radius: 99px; color: #fff; font-weight: 500; background: var(--blue-dark); transition: background-color .15s; } .chips a:hover { background: #fff; color: var(--blue-dark); }
 

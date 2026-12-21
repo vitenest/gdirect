@@ -135,7 +135,7 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
 
       const warnings = {
         quota: 'Google has paused downloads of this file because too many people fetched it recently. Your link will work once Google lifts that, usually within 24 hours.',
-        unknown: 'We could not check this file with Google just now. Test the link before you share it.',
+        unknown: 'We could not check this file with Google just now. Open the link once yourself before you share it.',
       };
       res.status(201).json({
         url: shortUrl(req, code),

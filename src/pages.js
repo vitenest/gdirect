@@ -71,7 +71,7 @@ const toolForm = (redirect = false, bulk = false, user = false) => html`<form cl
 <div class="result-wrap" id="result" hidden>${ad('result-top')}<div class="result" aria-live="polite">
 <p class="file"><b id="r-name"></b> <span id="r-size"></span></p>
 <p class="link-label" id="r-short-label" hidden>Short link</p>
-<div class="row"><input id="r-url" type="text" readonly aria-label="Your short direct link"><button type="button" class="btn primary" data-copy="#r-url">Copy link</button><a class="btn outline" id="r-test" target="_blank" rel="noopener">Test it</a></div>
+<div class="row"><input id="r-url" type="text" readonly aria-label="Your short direct link"><button type="button" class="btn primary" data-copy="#r-url">Copy link</button></div>
 <div id="r-long-box" hidden><p class="link-label">Long Google Drive link</p>
 <div class="row"><input id="r-long" type="text" readonly aria-label="Your long Google Drive download link"><button type="button" class="btn outline" data-copy="#r-long">Copy long link</button></div></div><p class="warning" id="r-warning" hidden></p><p id="r-manage" hidden><a href="/dashboard">See its opens and downloads</a></p>
 <button type="button" class="again" data-again>Convert another link</button>

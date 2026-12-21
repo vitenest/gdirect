@@ -64,7 +64,28 @@ menu?.addEventListener('toggle', () => menu.querySelector('summary').setAttribut
 // ViteNest counts 1024 px and wider as a computer. Removing the other host before its script fills places
 // (it waits for DOMContentLoaded, which comes after this deferred script) means only one ad loads.
 const isPc = innerWidth >= 1024;
-document.querySelectorAll(isPc ? '.for-mobile' : '.for-pc').forEach((host) => host.remove());
+
+// ---------- Ad places ----------
+// Each place gets its ad host only when it comes near the screen, so the ads people see first load first.
+// The ad script notices new hosts by itself and fills them with the ad for the visitor's device.
+const fillAd = (box) => {
+  if (box.querySelector('[data-vitenest-slot]')) return;
+  const host = document.createElement('div');
+  host.dataset.vitenestSlot = box.dataset.place;
+  box.append(host);
+};
+const fillAds = (root = document) => root.querySelectorAll('.ad[data-place]').forEach(fillAd);
+const showPlaces = document.body.classList.contains('show-places');
+const nearAds = 'IntersectionObserver' in window && new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+  if (!isIntersecting) return;
+  nearAds.unobserve(target);
+  fillAd(target);
+}), { rootMargin: '600px 0px' });
+document.querySelectorAll('.ad[data-place]').forEach((box) => {
+  if (box.hasAttribute('data-pc') && !isPc) return box.remove();
+  if (box.closest('[hidden]')) return; // result ads: filled when the result appears
+  if (showPlaces || !nearAds) fillAd(box); else nearAds.observe(box);
+});
 
 // ---------- More ads while scrolling ----------
 // Adds a "scroll" ad place between paragraphs and sections just before people reach them,
@@ -80,7 +101,8 @@ document.querySelectorAll(isPc ? '.for-mobile' : '.for-pc').forEach((host) => ho
   // Ads we added count even before they load, when they still have no height.
   const placed = [];
   const farFromAds = (y) => placed.every((el) => Math.abs(top(el) - y) >= gap * innerHeight) && [...document.querySelectorAll('.ad')]
-    .filter((ad) => ad.offsetHeight > 0)
+    // Our own places count before their ad loads; other boxes only once they show something.
+    .filter((ad) => ad.dataset.place || ad.offsetHeight > 0)
     .every((ad) => Math.abs(top(ad) - y) >= gap * innerHeight && Math.abs(top(ad) + ad.offsetHeight - y) >= gap * innerHeight);
   let count = 0;
   const watch = new IntersectionObserver((entries) => {
@@ -91,11 +113,9 @@ document.querySelectorAll(isPc ? '.for-mobile' : '.for-pc').forEach((host) => ho
       const box = document.createElement('div');
       box.className = `ad scroll-ad${target.parentElement.tagName === 'MAIN' ? ' wrap' : ''}`;
       box.id = `ad-scroll-${++count}`;
-      const host = document.createElement('div');
-      host.dataset.vitenestSlot = isPc ? 'scroll' : 'scroll-mobile';
-      host.dataset.size = isPc ? '728 × 90 or 300 × 250' : '300 × 250';
-      box.append(host);
+      box.dataset.place = 'in-text';
       target.before(box);
+      fillAd(box);
       placed.push(target);
       left--;
       if (left <= 0) watch.disconnect();
@@ -230,6 +250,7 @@ if (form) {
     $('#b-summary').textContent = `Converting ${links.length} link${links.length === 1 ? '' : 's'}…`;
     copyAll.disabled = true;
     $('#bulk-result').hidden = false;
+    fillAds($('#bulk-result'));
     scrollToMiddle($('.result.bulk', form));
     let next = 0; let failed = 0;
     const one = async () => {
@@ -307,7 +328,6 @@ if (form) {
       $('#r-name').textContent = data.name;
       $('#r-size').textContent = data.size ?? '';
       $('#r-url').value = data.url;
-      $('#r-test').href = data.url;
       $('#r-warning').textContent = data.warning ?? '';
       $('#r-warning').hidden = !data.warning;
       $('#r-manage').hidden = !data.manage;
@@ -316,6 +336,7 @@ if (form) {
       $('#r-long').value = data.long ?? '';
       if (data.manage) $('#r-manage a').href = data.manage;
       $('#result').hidden = false;
+      fillAds($('#result'));
       // Bring the new link into view.
       scrollToMiddle($('.result', form));
       if (!data.manage) {

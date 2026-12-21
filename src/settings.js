@@ -7,34 +7,36 @@ export const SCROLL_GAPS = ['1', '1.5', '2', '3'];
 export const SCROLL_MAX = ['3', '5', '8', '12', '20'];
 
 /**
- * Places in our pages that an ad manager can fill by key, or by the CSS selector #ad-KEY.
- * Each place has a key for computers (1024 px and wider) and, unless it only fits a wide screen,
- * a second key ending in -mobile for phones and tablets. Only the key for the visitor's screen is on the page.
- * [key, where, computer size, phone and tablet size or null]
+ * Places in our pages. ViteNest fills a place whose name matches one of its standard places
+ * (top, sidebar, in-text, after-content, footer), with the ad set for the visitor's device.
+ * A place with no ViteNest name (null) is left out, because ViteNest puts its own ad there by itself.
+ * [key (also the element id ad-KEY), where, ViteNest place or null, computers only]
  */
 export const AD_PLACES = [
-  ['top-banner', 'Top of the home, converter and guide pages, under the menu. Use this or ViteNest’s own top place, not both', '728 × 90', '320 × 50 or 320 × 100'],
-  ['tool-left', 'Left of the converter', '160 × 600', null],
-  ['tool-right', 'Right of the converter', '160 × 600', null],
-  ['result-top', 'Above the new direct link, after someone converts', '728 × 90', '320 × 100'],
-  ['result-bottom', 'Under the new direct link, after someone converts', '728 × 90', '300 × 250'],
-  ['bulk-top', 'Above the list of new links, after a bulk convert', '728 × 90', '320 × 100'],
-  ['bulk-bottom', 'Under the list of new links, after a bulk convert', '728 × 90', '300 × 250'],
-  ['below-tool', 'Under the converter', '728 × 90', '300 × 250'],
-  ['middle-1', 'Home page, after the comparison', '970 × 250 or 728 × 90', '300 × 250'],
-  ['middle-4', 'Home page, after the three steps', '970 × 250 or 728 × 90', '300 × 250'],
-  ['middle-2', 'Home page, after the features', '970 × 250 or 728 × 90', '300 × 250'],
-  ['middle-3', 'Home page, before the questions', '970 × 250 or 728 × 90', '300 × 250'],
-  ['article-middle', 'Inside a guide, after its steps', '728 × 90', '300 × 250'],
-  ['article-side', 'Beside a guide, under the list of pages', '300 × 250', null],
-  ['article-end', 'After a guide, before its questions', '728 × 90', '300 × 250'],
-  ['page-end', 'End of the home, converter and guide pages', '970 × 250 or 728 × 90', '300 × 250'],
-  ['scroll', 'Added again and again while people scroll down long pages, between paragraphs and sections. Turn it on and set the spacing above', '728 × 90 or 300 × 250', '300 × 250'],
-  ['download-top', 'Download page, above the file. Use this or ViteNest’s own top place, not both', '728 × 90', '320 × 100'],
-  ['download-bottom', 'Download page, under the file', '728 × 90 or 300 × 250', '300 × 250'],
-  ['download-left', 'Download page, left of the file (wide screens)', '160 × 600', null],
-  ['download-right', 'Download page, right of the file (wide screens)', '160 × 600', null],
+  ['top-banner', 'Top of every page, under the menu', null, false],
+  ['tool-left', 'Left of the converter', 'sidebar', true],
+  ['tool-right', 'Right of the converter', 'sidebar', true],
+  ['result-top', 'Above the new direct link, after someone converts', 'top', false],
+  ['result-bottom', 'Under the new direct link, after someone converts', 'in-text', false],
+  ['bulk-top', 'Above the list of new links, after a bulk convert', 'top', false],
+  ['bulk-bottom', 'Under the list of new links, after a bulk convert', 'in-text', false],
+  ['below-tool', 'Under the converter', 'in-text', false],
+  ['middle-1', 'Home page, after the comparison', 'in-text', false],
+  ['middle-4', 'Home page, after the three steps', 'in-text', false],
+  ['middle-2', 'Home page, after the features', 'in-text', false],
+  ['middle-3', 'Home page, before the questions', 'in-text', false],
+  ['article-middle', 'Inside a guide, after its steps', 'in-text', false],
+  ['scroll', 'Added again and again while people scroll down long pages. Set the spacing above', 'in-text', false],
+  ['article-side', 'Beside a guide, under the list of pages', null, false],
+  ['article-end', 'End of a guide', null, false],
+  ['page-end', 'End of the home, converter and guide pages', null, false],
+  ['download-top', 'Download page, above the file', null, false],
+  ['download-bottom', 'Download page, under the file', null, false],
+  ['download-left', 'Download page, left of the file', 'sidebar', true],
+  ['download-right', 'Download page, right of the file', 'sidebar', true],
 ];
+/** Where ViteNest's own places go when GDirect has no place of that name. */
+export const OWN_PLACES = { 'top-banner': 'top', 'article-side': 'sidebar', 'article-end': 'after-content', 'page-end': 'after-content', 'download-top': 'top', 'download-bottom': 'after-content' };
 /** Width that separates computers from phones and tablets, as ViteNest counts it. */
 export const DESKTOP_MIN = 1024;
 

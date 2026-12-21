@@ -1,7 +1,7 @@
 import { html, out, post, status, analytics, num, date, dateTime, size } from './ui.js';
 import { panel } from './panel.js';
 import { downloadUrl } from './drive.js';
-import { AD_PLACES, SCROLL_GAPS, SCROLL_MAX } from './settings.js';
+import { AD_PLACES, SCROLL_GAPS, SCROLL_MAX, OWN_PLACES } from './settings.js';
 
 const FILTERS = { all: 'All', active: 'Active', disabled: 'Disabled', guest: 'Guest', members: 'Logged in', redirect: 'With redirect' };
 const name = (l) => l.file_name ?? 'Unnamed file';
@@ -89,7 +89,7 @@ export const settings = (req, s, note) => panel(req, {
 <section class="panel"><h2>ViteNest ads</h2><p class="muted">Paste the line from your ViteNest ad manager. It is added to the home, guide and download pages, and the ads you set in ViteNest appear there.</p>
 <label class="check"><input type="checkbox" name="ads_on" value="1"${s.adsOn ? html` checked` : ''}><span>Show ads on the website</span></label>
 <div><label for="ad_code">Ad code</label><textarea id="ad_code" name="ad_code" rows="3" spellcheck="false">${s.adCode}</textarea></div></section>
-<section class="panel"><h2>More ads while scrolling</h2><p class="muted">On long pages, such as the home page and the guides, a new ad place is added between paragraphs and sections just before people scroll to it. Fill it in ViteNest with the keys <code>scroll</code> for computers and <code>scroll-mobile</code> for phones and tablets. Every copy shows an ad from that place.</p>
+<section class="panel"><h2>More ads while scrolling</h2><p class="muted">On long pages, such as the home page and the guides, a new ad place is added between paragraphs and sections just before people scroll to it. ViteNest fills each one with your <b>In text</b> ad.</p>
 <label class="check"><input type="checkbox" name="scroll_ads" value="1"${s.scrollAds ? html` checked` : ''}><span>Add ads while people scroll</span></label>
 <div class="pair"><div><label for="scroll_gap">Space between ads</label><select id="scroll_gap" name="scroll_gap">${SCROLL_GAPS.map((g) => html`<option value="${g}"${g === s.scrollGap ? html` selected` : ''}>At least ${g} screen${g === '1' ? '' : 's'}</option>`)}</select></div>
 <div><label for="scroll_max">Most extra ads on one page</label><select id="scroll_max" name="scroll_max">${SCROLL_MAX.map((m) => html`<option value="${m}"${m === s.scrollMax ? html` selected` : ''}>${m}</option>`)}</select></div></div>
@@ -100,11 +100,10 @@ export const settings = (req, s, note) => panel(req, {
 <div class="short"><label for="google_verify">Verification tag</label><input id="google_verify" name="google_verify" type="text" value="${s.googleVerify}" spellcheck="false"></div></section>
 <button class="btn primary">Save</button></form>
 <section class="panel"><h2>Ad places on this website</h2>
-<p class="muted">ViteNest finds its standard places (top, sidebar, in text, after content, footer) by itself. For the places below, press “Add your own place” in ViteNest and use the key. Visitors never see a place without an ad.</p>
-<p><a class="btn outline" href="/?places=1" target="_blank">See the places on the home page</a></p><p class="muted">Only you see the outlines. Add <code>?places=1</code> to the address of a guide or download page to see them there.</p>
-<p class="muted">Each place has a key for computers and a key for phones and tablets, so you can give them different ads and sizes. Visitors only get the one that fits their screen.</p>
-<div class="scroll"><table><thead><tr><th>Where it shows</th><th>Computer key</th><th>Size</th><th>Phone and tablet key</th><th>Size</th></tr></thead><tbody>
-${AD_PLACES.map(([key, where, pc, mobile]) => html`<tr><td>${where}</td><td><code>${key}</code></td><td>${pc}</td><td>${mobile ? html`<code>${key}-mobile</code>` : html`<span class="muted">Computers only</span>`}</td><td>${mobile ?? ""}</td></tr>`)}
+<p class="muted">GDirect’s places are named after ViteNest’s standard places, so the ads you set for <b>Top</b>, <b>Sidebar</b> and <b>In text</b> in ViteNest fill them too. You do not need to add your own places. ViteNest picks the ad for the visitor’s device (computer, tablet or phone) by itself.</p>
+<p><a class="btn outline" href="/?places=1" target="_blank">See the places on the home page</a></p><p class="muted">Only you see the outlines. Add <code>?places=1</code> to the address of a guide or download page to see them there. Each place loads its ad only when people scroll near it, so the first ads appear sooner.</p>
+<div class="scroll"><table><thead><tr><th>Where it shows</th><th>Filled by ViteNest place</th><th>Element id</th></tr></thead><tbody>
+${AD_PLACES.map(([key, where, place, pcOnly]) => html`<tr><td>${where}${pcOnly ? html` <span class="muted">(computers only)</span>` : ''}</td><td>${place ? html`<code>${place}</code>` : html`<span class="muted">ViteNest adds its own <code>${OWN_PLACES[key]}</code> ad here</span>`}</td><td><code>#ad-${key}</code></td></tr>`)}
 </tbody></table></div>
 <p class="muted">For an ad fixed to the bottom of the screen, add a sticky bottom place in ViteNest. Ads and Tag Manager never load on the login page or in this panel, so outside scripts cannot see passwords.</p></section>`,
 });
