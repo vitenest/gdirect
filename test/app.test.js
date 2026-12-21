@@ -41,7 +41,9 @@ function client(ip) {
 async function make(as, file, extra = {}) {
   const res = await as('/api/links', { json: { url: `https://drive.google.com/file/d/${file}/view`, ...extra } });
   assert.equal(res.status, 201, res.text);
-  return new URL(JSON.parse(res.text).url).pathname;
+  const { url } = JSON.parse(res.text);
+  // Plain links come back as Google's address; tests still reach them through their recorded code.
+  return url.includes('/d/') ? new URL(url).pathname : `/d/${db.get('SELECT code FROM links WHERE file_id = ? ORDER BY id DESC', file).code}`;
 }
 const row = (path) => db.get('SELECT * FROM links WHERE code = ?', path.split('/')[2]);
 const outcomes = (path) => db.all('SELECT outcome, reason FROM events WHERE link_id = ? ORDER BY id', row(path).id).map((e) => [e.outcome, e.reason].filter(Boolean).join(':'));
@@ -257,7 +259,8 @@ test('ads and Tag Manager load on public pages only', async () => {
 
 test('documents export in the chosen format', async () => {
   const guest = client('6.0.0.5');
-  const go = async (url, format) => (await guest(new URL(JSON.parse((await guest('/api/links', { json: { url, format } })).text).url).pathname)).location;
+  // Plain links come back as Google's export address straight away.
+  const go = async (url, format) => JSON.parse((await guest('/api/links', { json: { url, format } })).text).long;
   assert.match(await go(`https://docs.google.com/document/d/${id(22)}/edit`, 'pdf'), /document.*format=pdf/);
   assert.match(await go(`https://docs.google.com/spreadsheets/d/${id(23)}/edit`, 'bad'), /format=xlsx/);
   assert.match(await go(`https://docs.google.com/presentation/d/${id(24)}/edit`, 'pdf'), /export\/pdf$/);
@@ -349,11 +352,20 @@ test('profile menu, tracking choice and email change', async () => {
   const loose = JSON.parse((await dee('/api/links', { json: { url: `https://drive.google.com/file/d/${id(32)}/view`, track: false } })).text);
   assert.ok(kept.manage && !loose.manage);
   const dash = await dee('/dashboard');
-  assert.ok(dash.text.includes(new URL(kept.url).pathname.slice(3)) && !dash.text.includes(new URL(loose.url).pathname.slice(3)));
+  assert.ok(dash.text.includes(new URL(kept.url).pathname.slice(3)) && loose.long?.startsWith('https://drive.usercontent.google.com/download?id=') && !kept.long);
 
   assert.equal((await dee('/dashboard/email', { body: { email: 'dee2@example.com', current: 'nope-nope' } })).location, '/dashboard/account?done=wrong');
   assert.equal((await dee('/dashboard/email', { body: { email: 'ana@example.com', current: 'long-enough-4' } })).location, '/dashboard/account?done=taken');
   assert.equal((await dee('/dashboard/email', { body: { email: 'dee2@example.com', current: 'long-enough-4' } })).location, '/dashboard/account?done=email');
   const again = client('6.0.2.2');
   assert.equal((await again('/login', { body: { email: 'dee2@example.com', password: 'long-enough-4' } })).status, 303);
+});
+
+test('plain links give a short and a long link, redirect and tracking only the short one', async () => {
+  const guest = client('6.0.3.1');
+  const plain = JSON.parse((await guest('/api/links', { json: { url: `https://drive.google.com/file/d/${id(33)}/view` } })).text);
+  assert.equal(plain.long, `https://drive.usercontent.google.com/download?id=${id(33)}&export=download&confirm=t`);
+  assert.ok(new URL(plain.url).pathname.startsWith('/d/'));
+  const redirected = JSON.parse((await guest('/api/links', { json: { url: `https://drive.google.com/file/d/${id(34)}/view`, redirect_url: 'https://example.com/thanks' } })).text);
+  assert.ok(redirected.long === null && new URL(redirected.url).pathname.startsWith('/d/'));
 });

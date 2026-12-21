@@ -225,7 +225,7 @@ if (form) {
     const go = $('#bulk-go');
     if (go.disabled) return;
     go.disabled = true; go.textContent = 'Converting…'; form.classList.add('busy');
-    const list = $('#b-list'); const copyAll = $('#b-copy'); const made = [];
+    const list = $('#b-list'); const copyAll = $('#b-copy'); const made = []; const longs = [];
     list.replaceChildren(...links.map(() => bulkRow()));
     $('#b-summary').textContent = `Converting ${links.length} link${links.length === 1 ? '' : 's'}…`;
     copyAll.disabled = true;
@@ -237,12 +237,20 @@ if (form) {
         const i = next++; const item = list.children[i];
         try {
           const data = await createLink({ url: links[i], format: form.format.value, redirect_url: toggle.checked ? form.redirect_url.value : '', redirect_delay: form.redirect_delay.value, track: tracked() });
-          made[i] = data.url;
+          made[i] = data.url; longs[i] = data.long;
           $('.b-name', item).textContent = data.name; $('.b-size', item).textContent = data.size ?? '';
           const input = document.createElement('input'); input.readOnly = true; input.value = data.url; input.id = `b-url-${i}`; input.setAttribute('aria-label', `Direct link for ${data.name}`);
           const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn outline'; copy.dataset.copy = `#b-url-${i}`; copy.textContent = 'Copy';
           const row = document.createElement('div'); row.className = 'row'; row.append(input, copy);
-          $('.b-body', item).replaceChildren(row);
+          const rows = [row];
+          if (data.long) {
+            const label = (text) => Object.assign(document.createElement('p'), { className: 'link-label', textContent: text });
+            const longInput = document.createElement('input'); longInput.readOnly = true; longInput.value = data.long; longInput.id = `b-long-${i}`; longInput.setAttribute('aria-label', `Long Google Drive link for ${data.name}`);
+            const longCopy = document.createElement('button'); longCopy.type = 'button'; longCopy.className = 'btn outline'; longCopy.dataset.copy = `#b-long-${i}`; longCopy.textContent = 'Copy';
+            const longRow = document.createElement('div'); longRow.className = 'row'; longRow.append(longInput, longCopy);
+            rows.unshift(label('Short link')); rows.push(label('Long Google Drive link'), longRow);
+          }
+          $('.b-body', item).replaceChildren(...rows);
           if (!data.manage) saveRecent([{ name: data.name, url: data.url }, ...readRecent()].slice(0, 8));
         } catch (error) {
           failed++; item.classList.add('failed');
@@ -256,11 +264,14 @@ if (form) {
     const ok = made.filter(Boolean).length;
     $('#b-summary').textContent = `${ok} of ${links.length} link${links.length === 1 ? '' : 's'} converted${failed ? `, ${failed} could not be` : ''}`;
     copyAll.disabled = !ok;
-    copyAll.onclick = async () => {
-      const text = made.filter(Boolean).join('\n');
-      try { await navigator.clipboard.writeText(text); copyAll.textContent = 'Copied'; } catch { copyAll.textContent = 'Copy failed'; }
-      setTimeout(() => { copyAll.textContent = 'Copy all links'; }, 1800);
+    const copyList = (button, list, label) => async () => {
+      try { await navigator.clipboard.writeText(list.filter(Boolean).join('\n')); button.textContent = 'Copied'; } catch { button.textContent = 'Copy failed'; }
+      setTimeout(() => { button.textContent = label; }, 1800);
     };
+    copyAll.onclick = copyList(copyAll, made, 'Copy all short links');
+    const copyLong = $('#b-copy-long');
+    copyLong.hidden = !longs.some(Boolean);
+    copyLong.onclick = copyList(copyLong, longs, 'Copy all long links');
     showRecent();
     go.disabled = false; go.textContent = 'Convert all'; form.classList.remove('busy');
   }
@@ -300,6 +311,9 @@ if (form) {
       $('#r-warning').textContent = data.warning ?? '';
       $('#r-warning').hidden = !data.warning;
       $('#r-manage').hidden = !data.manage;
+      $('#r-long-box').hidden = !data.long;
+      $('#r-short-label').hidden = !data.long;
+      $('#r-long').value = data.long ?? '';
       if (data.manage) $('#r-manage a').href = data.manage;
       $('#result').hidden = false;
       // Bring the new link into view.

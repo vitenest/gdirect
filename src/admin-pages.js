@@ -17,7 +17,7 @@ export function links(req, { filter, q, page, pageCount, rows, stats }) {
 <div class="bar filters" id="links"><nav class="seg" aria-label="Filter">${Object.entries(FILTERS).map(([key, label]) => html`<a href="${href({ filter: key })}#links"${key === filter ? html` aria-current="true"` : ''}>${label}</a>`)}</nav>
 <form class="search" action="/admin#links"><input type="hidden" name="filter" value="${filter}"><input type="search" name="q" value="${q}" placeholder="File, link, email or IP" aria-label="Search links"><button class="btn outline">Search</button></form></div>
 ${rows.length ? html`<div class="scroll"><table class="links"><thead><tr><th>File</th><th>Made by</th><th>Status</th><th class="n">Opened</th><th class="n">Started</th><th class="n">Failed</th><th>Created</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
-${rows.map((l) => html`<tr><td><a class="name" href="/admin/links/${l.id}">${name(l)}</a><small>/d/${l.code}${l.file_size && html`, ${size(l.file_size)}`}${l.redirect_url && html`, then ${new URL(l.redirect_url).host}`}</small></td>
+${rows.map((l) => html`<tr><td><a class="name" href="/admin/links/${l.id}">${name(l)}</a><small>${l.plain ? html`/d/${l.code} <span class="tag-google" title="They were also given Google’s own long address. Disabling this link cannot stop that one.">+ Google link</span>` : html`/d/${l.code}`}${l.file_size && html`, ${size(l.file_size)}`}${l.redirect_url && html`, then ${new URL(l.redirect_url).host}`}</small></td>
 <td>${owner(l)}<small>${l.creator_ip}</small></td><td>${status(l.status)}${stopped(l)}</td>
 <td class="n">${num(l.opened)}</td><td class="n">${num(l.started)}</td><td class="n">${num(l.failed)}</td><td class="nowrap">${date(l.created_at)}</td>
 <td><div class="actions">${l.status === 'disabled' ? post(`/admin/links/${l.id}/enable`, 'Enable') : post(`/admin/links/${l.id}/disable`, 'Disable')}${post(`/admin/links/${l.id}/delete`, 'Delete', { cls: 'btn danger', confirm: DELETE })}</div></td></tr>`)}
@@ -32,7 +32,7 @@ export const link = (req, l, stats, url, note) => panel(req, {
 <div class="bar"><h1 class="filename">${name(l)}</h1><div>${status(l.status)}${stopped(l)}</div></div>
 ${note && html`<p class="${note[0]}" role="status">${note[1]}</p>`}
 <dl class="facts panel">
-<div><dt>Link</dt><dd>${out(url, url)}</dd></div>
+<div><dt>Link</dt><dd>${l.plain ? html`${out(url, url)}<br>${out(downloadUrl(l), 'and Google’s own long link')}<small class="muted block">They chose no redirect and no tracking, so they also got Google’s long link. Disabling stops the short link, but not the long one. Block the file so nobody can convert it again, and report it to Google if it breaks the rules.</small>` : out(url, url)}</dd></div>
 <div><dt>File on Google Drive</dt><dd>${l.kind === 'file' ? out(`https://drive.google.com/file/d/${l.file_id}/view${l.resource_key ? `?resourcekey=${l.resource_key}` : ''}`, l.file_id) : out(downloadUrl(l), l.file_id)}${l.file_size && html` (${size(l.file_size)})`}</dd></div>
 <div><dt>Redirect</dt><dd>${l.redirect_url ? html`${l.redirect_url} after ${l.redirect_delay} seconds` : 'None'}</dd></div>
 <div><dt>Made by</dt><dd>${owner(l)}, ${dateTime(l.created_at)}</dd></div>

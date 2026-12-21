@@ -260,7 +260,7 @@ export const GUIDES = [
       'Put the address in quotes, because the & sign has a special meaning in a terminal. Give the file a name yourself:',
       { code: 'curl -L -o file.zip "https://drive.usercontent.google.com/download?id=FILE_ID&export=download&confirm=t"' },
       { code: 'wget -O file.zip "https://drive.usercontent.google.com/download?id=FILE_ID&export=download&confirm=t"' },
-      'A GDirect link without a redirect works in the same commands and is easier to type. If Google changes its format, we can update the service and your short link stays the same.',
+      'GDirect shows this long address next to your short link when you choose no redirect and no tracking. The short GDirect link also works in these commands, is easier to type, and stays the same if Google changes its format.',
       'All of these need a file shared as “Anyone with the link”. A private file returns a sign-in page instead, which is why some scripts save a small HTML file by mistake.',
     ],
     faqs: [

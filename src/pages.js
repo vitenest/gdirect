@@ -70,12 +70,14 @@ const toolForm = (redirect = false, bulk = false, user = false) => html`<form cl
 <p class="error" id="error" role="alert" hidden></p>
 <div class="result-wrap" id="result" hidden>${ad('result-top')}<div class="result" aria-live="polite">
 <p class="file"><b id="r-name"></b> <span id="r-size"></span></p>
-<div class="row"><input id="r-url" type="text" readonly aria-label="Your direct link"><button type="button" class="btn primary" data-copy="#r-url">Copy link</button><a class="btn outline" id="r-test" target="_blank" rel="noopener">Test it</a></div>
-<p class="warning" id="r-warning" hidden></p><p id="r-manage" hidden><a href="/dashboard">See its opens and downloads</a></p>
+<p class="link-label" id="r-short-label" hidden>Short link</p>
+<div class="row"><input id="r-url" type="text" readonly aria-label="Your short direct link"><button type="button" class="btn primary" data-copy="#r-url">Copy link</button><a class="btn outline" id="r-test" target="_blank" rel="noopener">Test it</a></div>
+<div id="r-long-box" hidden><p class="link-label">Long Google Drive link</p>
+<div class="row"><input id="r-long" type="text" readonly aria-label="Your long Google Drive download link"><button type="button" class="btn outline" data-copy="#r-long">Copy long link</button></div></div><p class="warning" id="r-warning" hidden></p><p id="r-manage" hidden><a href="/dashboard">See its opens and downloads</a></p>
 <button type="button" class="again" data-again>Convert another link</button>
 </div>${ad('result-bottom')}</div>
 <div class="result-wrap" id="bulk-result" hidden>${ad('bulk-top')}<div class="result bulk" aria-live="polite">
-<div class="bar"><p class="file"><b id="b-summary"></b></p><button type="button" class="btn primary" id="b-copy" disabled>Copy all links</button></div>
+<div class="bar"><p class="file"><b id="b-summary"></b></p><div class="b-copies"><button type="button" class="btn primary" id="b-copy" disabled>Copy all short links</button><button type="button" class="btn outline" id="b-copy-long" hidden>Copy all long links</button></div></div>
 <ol class="bulk-list" id="b-list"></ol>
 <button type="button" class="again" data-again>Convert more links</button>
 </div>${ad('bulk-bottom')}</div></form>`;
@@ -257,7 +259,8 @@ export const terms = (req) => legal(req, 'Terms of use', html`
 <p><strong>Do not use GDirect for pirated content.</strong> If you do, your links will be removed and you will be blocked. You also may not use it for:</p>
 <ul><li>films, shows, music, games, software, books or courses you have no right to share</li><li>malware, phishing pages or anything meant to deceive people</li><li>private information about other people without their permission</li><li>anything illegal where you live or where your visitors live</li></ul>
 <h2>We keep a record and can remove any link</h2>
-<p>We record every link made here, including links made without an account. We can disable or delete any link, block a file, and block an account or a guest, at any time and without notice. A removed link stops working for everyone.</p>
+<p>We record every link made here, including links made without an account. We can disable or delete any GDirect link, block a file so it cannot be converted again, and block an account or a guest, at any time and without notice. A removed GDirect link stops working for everyone.</p>
+<p>When you choose no redirect and no tracking, you also get Google’s own long download address next to your GDirect link. We cannot switch that address off, so we block the file from being converted again and may report it to Google.</p>
 <h2>Redirects</h2>
 <p>A redirect must lead to a page that is safe and is what your visitor would expect. We remove links that redirect to scams or malware.</p>
 <h2>Files stay on Google Drive</h2>

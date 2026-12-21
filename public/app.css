@@ -256,3 +256,9 @@ table { width: 100%; border-collapse: collapse; font-size: .9375rem; } th { text
 @media (max-width: 760px) { .foot-about { max-width: none; } .foot-bottom { flex-direction: column; } }
 .scroll-ad { margin-block: 32px; } .scroll-ad.wrap { margin-top: 56px; margin-bottom: 0; } .reading article .scroll-ad { margin-block: 28px; }
 .pair { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; } .pair > div { flex: 1 1 220px; }
+.result .hint { margin-top: 10px; font-size: .875rem; color: #3f5f4a; }
+.tag-google { padding: 1px 7px; border-radius: 99px; background: #e8f0fe; color: var(--blue-dark); font-weight: 600; } .block { display: block; margin-top: 4px; }
+.link-label { margin: 10px 2px 6px; font-size: .8125rem; font-weight: 600; color: #3f5f4a; } .result .link-label:first-of-type { margin-top: 4px; } #r-long-box .row .btn { white-space: nowrap; }
+.b-copies { display: flex; flex-wrap: wrap; gap: 8px; } .bulk-list .link-label { margin: 2px 2px -2px; }
+.result .link-label + .row, #r-long-box .row { margin-top: 0; }
+.result .link-label { margin-bottom: -8px; } #r-long-box { display: grid; gap: 6px; } #r-long-box .link-label { margin-bottom: 0; }

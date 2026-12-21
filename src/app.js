@@ -126,10 +126,12 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
       if (CREATE_ERRORS[check.status]) return res.status(422).json({ error: CREATE_ERRORS[check.status] });
 
       const code = newCode();
-      db.run(`INSERT INTO links (code, kind, file_id, resource_key, file_name, file_size, redirect_url, redirect_delay, user_id, creator_ip, creator_ua, created_at, format)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      // Without a redirect or tracking people also get Google's own long address, which never passes through us.
+      const plain = !redirect && !owner;
+      db.run(`INSERT INTO links (code, kind, file_id, resource_key, file_name, file_size, redirect_url, redirect_delay, user_id, creator_ip, creator_ua, created_at, format, plain)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       code, row.kind, row.file_id, row.resource_key, check.name ?? null, check.size ?? null, redirect,
-      cleanDelay(req.body.redirect_delay), owner, req.clientIp, (req.get('user-agent') ?? '').slice(0, 300), Date.now(), row.format);
+      cleanDelay(req.body.redirect_delay), owner, req.clientIp, (req.get('user-agent') ?? '').slice(0, 300), Date.now(), row.format, plain ? 1 : 0);
 
       const warnings = {
         quota: 'Google has paused downloads of this file because too many people fetched it recently. Your link will work once Google lifts that, usually within 24 hours.',
@@ -137,6 +139,7 @@ export function createApp({ dataDir, baseUrl, adminUser, adminPassword, trustPro
       };
       res.status(201).json({
         url: shortUrl(req, code),
+        long: plain ? downloadUrl(row) : null,
         name: check.name ?? 'Google Drive file',
         size: pages.size(check.size),
         manage: owner ? `/dashboard/${code}` : null,

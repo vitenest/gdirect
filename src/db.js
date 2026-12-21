@@ -43,6 +43,8 @@ export function openDb(dir) {
   `);
   // Databases made before export formats existed.
   if (!db.prepare('PRAGMA table_info(links)').all().some((c) => c.name === 'format')) db.exec('ALTER TABLE links ADD COLUMN format TEXT');
+  // plain = 1: the person was given Google's own address, which never passes through us.
+  if (!db.prepare('PRAGMA table_info(links)').all().some((c) => c.name === 'plain')) db.exec('ALTER TABLE links ADD COLUMN plain INTEGER NOT NULL DEFAULT 0');
   db.prepare("INSERT OR IGNORE INTO meta VALUES ('secret', ?)").run(randomBytes(32).toString('hex'));
 
   const statements = new Map();
