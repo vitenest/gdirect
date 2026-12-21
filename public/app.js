@@ -251,8 +251,29 @@ if (form) {
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const scrollToMiddle = (box) => {
     const top = box.getBoundingClientRect().top + scrollY - (innerHeight - Math.min(box.offsetHeight, innerHeight - 120)) / 2;
-    scrollTo({ top: Math.max(0, top), behavior: smooth() });
+    glideTo(Math.max(0, top));
   };
+  // A slow, steady glide (about 300 pixels a second, 1.5 to 4.5 seconds), so people see what passes on the way.
+  // Any wheel, touch or key from the person stops it at once.
+  function glideTo(target) {
+    if (smooth() === 'auto') return scrollTo(0, target);
+    const from = scrollY;
+    const distance = target - from;
+    const time = Math.min(4500, Math.max(1500, Math.abs(distance) / 0.3));
+    const start = performance.now();
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    events.forEach((type) => addEventListener(type, stop, { once: true, passive: true }));
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    (function step(now) {
+      if (stopped) return;
+      const t = Math.min(1, (now - start) / time);
+      scrollTo(0, from + distance * ease(t));
+      if (t < 1) requestAnimationFrame(step);
+      else events.forEach((type) => removeEventListener(type, stop));
+    })(start);
+  }
 
   // ---- One link or many ----
   const modeButtons = [...form.querySelectorAll('.modes button')];
